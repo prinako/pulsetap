@@ -1,0 +1,180 @@
+import 'package:path/path.dart' as p;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
+
+import '../models/click_script.dart';
+
+abstract class ScriptStore {
+  Future<List<ClickScript>> loadScripts();
+  Future<void> saveScript(ClickScript script);
+  Future<void> deleteScript(String id);
+
+  Future<List<ExecutionLogEntry>> loadLogs({int limit = 200});
+  Future<void> insertLog(ExecutionLogEntry entry);
+  Future<void> clearLogs();
+
+  Future<AppSettings> loadSettings();
+  Future<void> saveSettings(AppSettings settings);
+}
+
+class SqliteScriptRepository implements ScriptStore {
+  Database? _db;
+
+  Future<Database> get _database async {
+    if (_db != null) return _db!;
+    final dbDir = await getDatabasesPath();
+    final dbPath = p.join(dbDir, 'pulsetap.db');
+    _db = await openDatabase(
+      dbPath,
+      version: 1,
+      onCreate: (db, version) async {
+        await db.execute('''
+          CREATE TABLE scripts (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            payload TEXT NOT NULL,
+            updated_at_ms INTEGER NOT NULL
+          )
+        ''');
+        await db.execute('''
+          CREATE TABLE execution_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            timestamp_ms INTEGER NOT NULL,
+            level TEXT NOT NULL,
+            message TEXT NOT NULL,
+            script_id TEXT NOT NULL,
+            script_name TEXT NOT NULL
+          )
+        ''');
+      },
+    );
+    return _db!;
+  }
+
+  @override
+  Future<List<ClickScript>> loadScripts() async {
+    final db = await _database;
+    final rows = await db.query(
+      'scripts',
+      orderBy: 'updated_at_ms DESC',
+    );
+    return rows
+        .map((r) => ClickScript.fromJsonString(r['payload'] as String))
+        .toList();
+  }
+
+  @override
+  Future<void> saveScript(ClickScript script) async {
+    final db = await _database;
+    final stamped = script.copyWith(
+      updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+    );
+    await db.insert(
+      'scripts',
+      {
+        'id': stamped.id,
+        'name': stamped.name,
+        'payload': stamped.toJsonString(),
+        'updated_at_ms': stamped.updatedAtMs,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  @override
+  Future<void> deleteScript(String id) async {
+    final db = await _database;
+    await db.delete('scripts', where: 'id = ?', whereArgs: [id]);
+  }
+
+  @override
+  Future<List<ExecutionLogEntry>> loadLogs({int limit = 200}) async {
+    final db = await _database;
+    final rows = await db.query(
+      'execution_logs',
+      orderBy: 'timestamp_ms DESC',
+      limit: limit,
+    );
+    return rows.map(ExecutionLogEntry.fromDbMap).toList();
+  }
+
+  @override
+  Future<void> insertLog(ExecutionLogEntry entry) async {
+    final db = await _database;
+    await db.insert('execution_logs', entry.toDbMap());
+  }
+
+  @override
+  Future<void> clearLogs() async {
+    final db = await _database;
+    await db.delete('execution_logs');
+  }
+
+  @override
+  Future<AppSettings> loadSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    return AppSettings(
+      defaultDelayMs: prefs.getInt('defaultDelayMs') ?? 300,
+      defaultTapDurationMs: prefs.getInt('defaultTapDurationMs') ?? 50,
+      defaultSwipeDurationMs: prefs.getInt('defaultSwipeDurationMs') ?? 300,
+      defaultRandomRadiusPx: prefs.getDouble('defaultRandomRadiusPx') ?? 0,
+      markerSizeDp: prefs.getInt('markerSizeDp') ?? 44,
+      markerOpacity: prefs.getDouble('markerOpacity') ?? 0.85,
+      localeCode: prefs.getString('localeCode') ?? 'system',
+    );
+  }
+
+  @override
+  Future<void> saveSettings(AppSettings settings) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('defaultDelayMs', settings.defaultDelayMs);
+    await prefs.setInt('defaultTapDurationMs', settings.defaultTapDurationMs);
+    await prefs.setInt('defaultSwipeDurationMs', settings.defaultSwipeDurationMs);
+    await prefs.setDouble('defaultRandomRadiusPx', settings.defaultRandomRadiusPx);
+    await prefs.setInt('markerSizeDp', settings.markerSizeDp);
+    await prefs.setDouble('markerOpacity', settings.markerOpacity);
+    await prefs.setString('localeCode', settings.localeCode);
+  }
+}
+
+class InMemoryScriptRepository implements ScriptStore {
+  final List<ClickScript> _scripts = [];
+  final List<ExecutionLogEntry> _logs = [];
+  AppSettings _settings = const AppSettings();
+
+  @override
+  Future<List<ClickScript>> loadScripts() async => List.unmodifiable(_scripts);
+
+  @override
+  Future<void> saveScript(ClickScript script) async {
+    _scripts.removeWhere((s) => s.id == script.id);
+    _scripts.insert(0, script);
+  }
+
+  @override
+  Future<void> deleteScript(String id) async {
+    _scripts.removeWhere((s) => s.id == id);
+  }
+
+  @override
+  Future<List<ExecutionLogEntry>> loadLogs({int limit = 200}) async =>
+      _logs.take(limit).toList();
+
+  @override
+  Future<void> insertLog(ExecutionLogEntry entry) async {
+    _logs.insert(0, entry);
+  }
+
+  @override
+  Future<void> clearLogs() async {
+    _logs.clear();
+  }
+
+  @override
+  Future<AppSettings> loadSettings() async => _settings;
+
+  @override
+  Future<void> saveSettings(AppSettings settings) async {
+    _settings = settings;
+  }
+}
