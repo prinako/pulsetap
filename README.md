@@ -10,7 +10,7 @@
 
 <p align="center">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Android%207.0%2B%20(API%2024--36)-34D399?style=flat-square" />
-  <img alt="Flutter" src="https://img.shields.io/badge/Flutter-FVM%20stable-38BDF8?style=flat-square" />
+  <img alt="Flutter" src="https://img.shields.io/badge/Flutter-FVM%203.50.4-38BDF8?style=flat-square" />
   <img alt="Kotlin" src="https://img.shields.io/badge/Android-Kotlin%20Coroutines-A78BFA?style=flat-square" />
   <img alt="Languages" src="https://img.shields.io/badge/i18n-en--US%20%7C%20pt--BR-2563EB?style=flat-square" />
 </p>
