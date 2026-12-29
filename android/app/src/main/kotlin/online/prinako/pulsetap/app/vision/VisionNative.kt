@@ -1,4 +1,4 @@
-package com.pulsetap.app.vision
+package online.prinako.pulsetap.app.vision
 
 import android.graphics.Bitmap
 import android.graphics.Color

@@ -29,9 +29,9 @@ class PulseTapBridge {
     MethodChannel? controlChannel,
     EventChannel? eventChannel,
   })  : _controlChannel =
-            controlChannel ?? const MethodChannel('com.pulsetap.app/control'),
+            controlChannel ?? const MethodChannel('online.prinako.pulsetap.app/control'),
         _eventChannel =
-            eventChannel ?? const EventChannel('com.pulsetap.app/events');
+            eventChannel ?? const EventChannel('online.prinako.pulsetap.app/events');
 
   final MethodChannel _controlChannel;
   final EventChannel _eventChannel;

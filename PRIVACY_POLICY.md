@@ -6,7 +6,7 @@
 
 ## English (en-US)
 
-PulseTap (`com.pulsetap.app`) is an offline-first Android gesture automation utility. Your privacy is a core design principle:
+PulseTap (`online.prinako.pulsetap.app`) is an offline-first Android gesture automation utility. Your privacy is a core design principle:
 
 1. **No Personal Data Collection or Sharing**
    - PulseTap does **not** collect, store externally, sell, or share any personal data, analytics, crash telemetry, or advertising identifiers.
@@ -29,7 +29,7 @@ PulseTap (`com.pulsetap.app`) is an offline-first Android gesture automation uti
 
 ## Português (pt-BR)
 
-O PulseTap (`com.pulsetap.app`) é um utilitário Android offline de automação de gestos. Sua privacidade é prioridade:
+O PulseTap (`online.prinako.pulsetap.app`) é um utilitário Android offline de automação de gestos. Sua privacidade é prioridade:
 
 1. **Nenhuma Coleta ou Compartilhamento de Dados**
    - O PulseTap **não** coleta, envia, vende nem compartilha dados pessoais, telemetria, analytics ou identificadores de publicidade.

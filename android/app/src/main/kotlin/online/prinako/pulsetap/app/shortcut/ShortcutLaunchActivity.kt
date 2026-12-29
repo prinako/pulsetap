@@ -1,10 +1,10 @@
-package com.pulsetap.app.shortcut
+package online.prinako.pulsetap.app.shortcut
 
 import android.app.Activity
 import android.os.Bundle
 import android.widget.Toast
-import com.pulsetap.app.models.NativeAutomationStore
-import com.pulsetap.app.service.PulseTapAccessibilityService
+import online.prinako.pulsetap.app.models.NativeAutomationStore
+import online.prinako.pulsetap.app.service.PulseTapAccessibilityService
 
 class ShortcutLaunchActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,7 +28,7 @@ class ShortcutLaunchActivity : Activity() {
     }
 
     companion object {
-        const val ACTION_RUN_SHORTCUT = "com.pulsetap.app.ACTION_RUN_SHORTCUT"
+        const val ACTION_RUN_SHORTCUT = "online.prinako.pulsetap.app.ACTION_RUN_SHORTCUT"
         const val EXTRA_SCRIPT_ID = "script_id"
     }
 }

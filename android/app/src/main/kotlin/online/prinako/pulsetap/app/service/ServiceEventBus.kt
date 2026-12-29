@@ -1,4 +1,4 @@
-package com.pulsetap.app.service
+package online.prinako.pulsetap.app.service
 
 import android.os.Handler
 import android.os.Looper

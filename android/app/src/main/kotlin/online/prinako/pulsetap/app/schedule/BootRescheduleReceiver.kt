@@ -1,4 +1,4 @@
-package com.pulsetap.app.schedule
+package online.prinako.pulsetap.app.schedule
 
 import android.content.BroadcastReceiver
 import android.content.Context

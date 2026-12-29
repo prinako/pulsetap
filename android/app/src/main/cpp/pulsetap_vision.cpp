@@ -71,7 +71,7 @@ float computeNccAt(
 }  // namespace
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_pulsetap_app_vision_VisionNative_nativeMatchColor(
+Java_online_prinako_pulsetap_app_vision_VisionNative_nativeMatchColor(
     JNIEnv* env,
     jobject /* thiz */,
     jobject screenBitmap,
@@ -129,7 +129,7 @@ Java_com_pulsetap_app_vision_VisionNative_nativeMatchColor(
 }
 
 extern "C" JNIEXPORT jfloatArray JNICALL
-Java_com_pulsetap_app_vision_VisionNative_nativeFindTemplate(
+Java_online_prinako_pulsetap_app_vision_VisionNative_nativeFindTemplate(
     JNIEnv* env,
     jobject /* thiz */,
     jobject screenBitmap,

@@ -1,4 +1,4 @@
-package com.pulsetap.app
+package online.prinako.pulsetap.app
 
 import android.Manifest
 import android.app.Activity
@@ -15,14 +15,14 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
-import com.pulsetap.app.models.NativeAutomationStore
-import com.pulsetap.app.models.NativeScript
-import com.pulsetap.app.schedule.ScheduleManager
-import com.pulsetap.app.service.PulseTapAccessibilityService
-import com.pulsetap.app.service.PulseTapNotificationListenerService
-import com.pulsetap.app.service.ScreenCaptureService
-import com.pulsetap.app.service.ServiceEventBus
-import com.pulsetap.app.shortcut.ShortcutLaunchActivity
+import online.prinako.pulsetap.app.models.NativeAutomationStore
+import online.prinako.pulsetap.app.models.NativeScript
+import online.prinako.pulsetap.app.schedule.ScheduleManager
+import online.prinako.pulsetap.app.service.PulseTapAccessibilityService
+import online.prinako.pulsetap.app.service.PulseTapNotificationListenerService
+import online.prinako.pulsetap.app.service.ScreenCaptureService
+import online.prinako.pulsetap.app.service.ServiceEventBus
+import online.prinako.pulsetap.app.shortcut.ShortcutLaunchActivity
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -30,8 +30,8 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
 
-    private val controlChannelName = "com.pulsetap.app/control"
-    private val eventChannelName = "com.pulsetap.app/events"
+    private val controlChannelName = "online.prinako.pulsetap.app/control"
+    private val eventChannelName = "online.prinako.pulsetap.app/events"
     private val notificationRequestCode = 1001
     private val screenCaptureRequestCode = 1002
 

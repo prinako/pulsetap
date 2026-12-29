@@ -37,7 +37,7 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
-                <action android:name="com.pulsetap.app.ACTION_RUN_SHORTCUT" />
+                <action android:name="online.prinako.pulsetap.app.ACTION_RUN_SHORTCUT" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
