@@ -168,6 +168,11 @@ class AppStrings {
     required this.autoStartRun,
     required this.cancel,
     required this.importAction,
+    required this.accessibilityDisclosureTitle,
+    required this.accessibilityDisclosureBody,
+    required this.accessibilityDisclosurePrivacy,
+    required this.decline,
+    required this.acceptAndContinue,
   });
 
   final String localeCode;
@@ -333,6 +338,11 @@ class AppStrings {
   final String autoStartRun;
   final String cancel;
   final String importAction;
+  final String accessibilityDisclosureTitle;
+  final String accessibilityDisclosureBody;
+  final String accessibilityDisclosurePrivacy;
+  final String decline;
+  final String acceptAndContinue;
 
   static AppStrings resolve(String localeCode, [Locale? systemLocale]) {
     if (localeCode == 'pt_BR') return ptBr;
@@ -515,6 +525,13 @@ class AppStrings {
     autoStartRun: 'Auto-start clicking immediately',
     cancel: 'Cancel',
     importAction: 'Import',
+    accessibilityDisclosureTitle: 'Accessibility Service Disclosure',
+    accessibilityDisclosureBody:
+        'PulseTap uses the Android AccessibilityService API exclusively to perform the automated tap, swipe, and pinch gestures you configure, display the floating control overlay, and support the Volume-Down emergency stop.',
+    accessibilityDisclosurePrivacy:
+        'Privacy guarantee: PulseTap does NOT read screen text, passwords, or personal messages, and does NOT collect, transmit, or share any data off your device.',
+    decline: 'Decline',
+    acceptAndContinue: 'Accept & Open Settings',
   );
 
   static final ptBr = AppStrings(
@@ -691,6 +708,13 @@ class AppStrings {
     autoStartRun: 'Iniciar cliques automaticamente',
     cancel: 'Cancelar',
     importAction: 'Importar',
+    accessibilityDisclosureTitle: 'Aviso sobre o Serviço de Acessibilidade',
+    accessibilityDisclosureBody:
+        'O PulseTap utiliza a API AccessibilityService do Android exclusivamente para executar os gestos automáticos de toque, deslize e pinça configurados por você, exibir a barra flutuante e permitir a parada de emergência pelo botão Volume-Menos.',
+    accessibilityDisclosurePrivacy:
+        'Garantia de privacidade: o PulseTap NÃO lê textos da tela, senhas ou mensagens pessoais e NÃO coleta, transmite nem compartilha dados fora do seu dispositivo.',
+    decline: 'Recusar',
+    acceptAndContinue: 'Aceitar e Abrir Ajustes',
   );
 }
 
