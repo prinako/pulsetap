@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="accessibility_service_label">Serviço PulseTap</string>
-    <string name="accessibility_service_description">Executa toques e deslizes automáticos configurados por você no PulseTap.</string>
+    <string name="accessibility_service_description">Executa toques, deslizes e pinças automáticas configurados por você no PulseTap.</string>
+    <string name="notification_listener_label">Gatilhos de Notificação PulseTap</string>
+    <string name="capture_notification_title">Visão de Tela PulseTap Ativa</string>
+    <string name="capture_notification_body">Captura de tela ativa para detecção de cor e imagem.</string>
 </resources>

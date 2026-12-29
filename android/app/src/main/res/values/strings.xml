@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="accessibility_service_label">PulseTap Service</string>
-    <string name="accessibility_service_description">Performs automated tap and swipe gestures configured by you in PulseTap.</string>
+    <string name="accessibility_service_description">Performs automated tap, swipe, and pinch gestures configured by you in PulseTap.</string>
+    <string name="notification_listener_label">PulseTap Notification Triggers</string>
+    <string name="capture_notification_title">PulseTap Screen Vision Active</string>
+    <string name="capture_notification_body">Screen capture is running for color and image matching.</string>
 </resources>

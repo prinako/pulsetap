@@ -19,12 +19,14 @@
 
 ## Features
 
-- **Single-Target & Multi-Target Modes** — Rapid single-point tapping or multi-step tap & swipe sequences.
-- **Floating Control Bar & Draggable Markers** — Native `WindowManager` (`TYPE_ACCESSIBILITY_OVERLAY`) capsule with Play/Pause, Add Tap, Add Swipe, Show/Hide, Save, and Close controls. Markers automatically switch to `FLAG_NOT_TOUCHABLE` while running so injected gestures pass straight through to the underlying app.
-- **Precision & Anti-Detection Controls** — Per-step delay, hold/swipe duration, repeat count, randomized pixel-offset jitter, and stop conditions (infinite, fixed cycles, or timer).
-- **Script Library & Execution Logs** — Persistent local SQLite (`pulsetap.db`) storage for scripts and chronological run logs with level filters (`ALL`, `INFO`, `WARN`, `ERROR`).
-- **Live Marker Preview & Customization** — Real-time preview of overlay target size and opacity in Settings.
-- **Bilingual UI (`en-US` & `pt-BR`)** — Instant in-app language switcher (`System`, `English (US)`, `Português (BR)`) plus localized Android Accessibility Service descriptions.
+- **Single-Target, Multi-Target & Pinch Gestures** — Rapid single-point tapping, multi-step tap & swipe sequences, and 2-finger pinch gestures.
+- **Screen Vision (`MediaProjection` + C++17 JNI)** — Self-contained `libpulsetap_vision.so` (~7 KB per ABI via NDK/CMake) providing fast RGBA color matching and coarse-to-fine NCC image template matching, with conditional step branching (`onMatch` / `onMiss` jump, retry, skip, or stop).
+- **Notification Triggers & Scheduled Runs** — `NotificationListenerService` rules (app package, title/body filters, cooldown) and `AlarmManager` + `BOOT_COMPLETED` scheduled runs that survive reboots.
+- **Home-Screen Shortcuts** — Pin any script directly to the Android home screen via `ShortcutManagerCompat`.
+- **Pro Floating Control Bar** — Native `WindowManager` (`TYPE_ACCESSIBILITY_OVERLAY`) capsule with collapsible mini-pill mode, per-script position memory, active-step emerald highlight ring, `FLAG_NOT_TOUCHABLE` touch pass-through while running, and **Volume-Down emergency stop**.
+- **Folders, JSON Import/Export & Execution Logs** — SQLite v3 (`pulsetap.db`) storage with folder filtering, validated JSON clipboard export/import, live marker preview, and level-filtered run logs.
+- **Bilingual UI (`en-US` & `pt-BR`)** — Instant in-app language switcher (`System`, `English (US)`, `Português (BR)`) plus localized Android service labels.
+- **CI/CD & Release Builds** — GitHub Actions CI (`analyze`, `test`, `build apk`) + tag-triggered release workflow and R8/ProGuard rules.
 
 ---
 

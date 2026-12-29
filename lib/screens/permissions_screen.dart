@@ -55,6 +55,9 @@ class _PermissionsScreenState extends State<PermissionsScreen>
     if (_status.overlay) count++;
     if (_status.notifications) count++;
     if (_status.batteryOptimizationIgnored) count++;
+    if (_status.notificationListener) count++;
+    if (_status.exactAlarm) count++;
+    if (_status.screenCaptureActive) count++;
     return count;
   }
 
@@ -62,6 +65,7 @@ class _PermissionsScreenState extends State<PermissionsScreen>
   Widget build(BuildContext context) {
     final s = AppStringsScope.of(context);
     final granted = _grantedCount;
+    const total = 7;
 
     return Scaffold(
       appBar: AppBar(
@@ -96,7 +100,7 @@ class _PermissionsScreenState extends State<PermissionsScreen>
                               ),
                             ),
                             Text(
-                              s.grantedOfTotal(granted, 4),
+                              s.grantedOfTotal(granted, total),
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -111,7 +115,7 @@ class _PermissionsScreenState extends State<PermissionsScreen>
                         ClipRRect(
                           borderRadius: BorderRadius.circular(8),
                           child: LinearProgressIndicator(
-                            value: granted / 4,
+                            value: granted / total,
                             minHeight: 8,
                             backgroundColor: AppColors.surfaceElevated,
                             color: _status.isCoreReady
@@ -143,6 +147,45 @@ class _PermissionsScreenState extends State<PermissionsScreen>
                   activeLabel: s.active,
                   enableLabel: s.enable,
                   onGrant: () => widget.bridge.openOverlaySettings(),
+                ),
+                _PermissionCard(
+                  icon: Icons.center_focus_strong_outlined,
+                  title: s.screenCapture,
+                  badge: s.optionalBadge,
+                  subtitle: s.screenCaptureSub,
+                  granted: _status.screenCaptureActive,
+                  activeLabel: s.stopCapture,
+                  enableLabel: s.startCapture,
+                  allowActionWhenGranted: true,
+                  onGrant: () async {
+                    if (_status.screenCaptureActive) {
+                      await widget.bridge.stopScreenCapture();
+                    } else {
+                      await widget.bridge.requestScreenCapture();
+                    }
+                    await _refresh();
+                  },
+                ),
+                _PermissionCard(
+                  icon: Icons.notifications_active_outlined,
+                  title: s.notificationAccess,
+                  badge: s.optionalBadge,
+                  subtitle: s.notificationAccessSub,
+                  granted: _status.notificationListener,
+                  activeLabel: s.active,
+                  enableLabel: s.enable,
+                  onGrant: () =>
+                      widget.bridge.openNotificationListenerSettings(),
+                ),
+                _PermissionCard(
+                  icon: Icons.alarm_rounded,
+                  title: s.exactAlarms,
+                  badge: s.optionalBadge,
+                  subtitle: s.exactAlarmsSub,
+                  granted: _status.exactAlarm,
+                  activeLabel: s.active,
+                  enableLabel: s.enable,
+                  onGrant: () => widget.bridge.openExactAlarmSettings(),
                 ),
                 _PermissionCard(
                   icon: Icons.notifications_outlined,
@@ -229,6 +272,7 @@ class _PermissionCard extends StatelessWidget {
     required this.activeLabel,
     required this.enableLabel,
     required this.onGrant,
+    this.allowActionWhenGranted = false,
   });
 
   final IconData icon;
@@ -239,6 +283,7 @@ class _PermissionCard extends StatelessWidget {
   final String activeLabel;
   final String enableLabel;
   final VoidCallback onGrant;
+  final bool allowActionWhenGranted;
 
   @override
   Widget build(BuildContext context) {
@@ -308,7 +353,7 @@ class _PermissionCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              if (granted)
+              if (granted && !allowActionWhenGranted)
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -341,7 +386,7 @@ class _PermissionCard extends StatelessWidget {
               else
                 FilledButton.tonal(
                   onPressed: onGrant,
-                  child: Text(enableLabel),
+                  child: Text(granted ? activeLabel : enableLabel),
                 ),
             ],
           ),
