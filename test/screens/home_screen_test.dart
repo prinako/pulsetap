@@ -116,6 +116,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(openedSettings, isTrue);
   });
+
+  testWidgets('SettingsScreen links to in-app Privacy Policy screen', (
+    tester,
+  ) async {
+    final store = InMemoryScriptRepository();
+    await store.saveSettings(const AppSettings(localeCode: 'en_US'));
+
+    await tester.pumpWidget(PulseTapApp(store: store, bridge: _FakeBridge()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Privacy Policy'), 200);
+    await tester.tap(find.text('Privacy Policy'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Public Webpage URL'), findsOneWidget);
+    expect(
+      find.text('https://prinako.github.io/pulsetap/privacy-policy.html'),
+      findsOneWidget,
+    );
+  });
 }
 
 class _DisclosureTestBridge extends _FakeBridge {
