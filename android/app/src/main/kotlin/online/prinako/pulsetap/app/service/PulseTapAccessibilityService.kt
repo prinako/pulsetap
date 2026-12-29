@@ -1,11 +1,11 @@
-package com.pulsetap.app.service
+package online.prinako.pulsetap.app.service
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
-import com.pulsetap.app.models.NativeScript
-import com.pulsetap.app.overlay.OverlayController
+import online.prinako.pulsetap.app.models.NativeScript
+import online.prinako.pulsetap.app.overlay.OverlayController
 import org.json.JSONObject
 
 class PulseTapAccessibilityService : AccessibilityService() {

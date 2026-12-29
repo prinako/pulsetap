@@ -45,7 +45,7 @@ flowchart LR
     end
 
     subgraph Android["Android Native (Kotlin)"]
-        Main["MainActivity (com.pulsetap.app)"]
+        Main["MainActivity (online.prinako.pulsetap.app)"]
         Svc["PulseTapAccessibilityService"]
         Runner["GestureRunner (Coroutines + dispatchGesture)"]
         Overlay["OverlayController (Floating Bar + Markers)"]
@@ -55,7 +55,7 @@ flowchart LR
         Overlay <--> Runner
     end
 
-    Bridge <-->|"com.pulsetap.app/control\ncom.pulsetap.app/events"| Main
+    Bridge <-->|"online.prinako.pulsetap.app/control\nonline.prinako.pulsetap.app/events"| Main
 ```
 
 ---
@@ -80,7 +80,7 @@ pulsetap/
 ├── android/app/src/main/
 │   ├── AndroidManifest.xml
 │   ├── res/                              # Adaptive icons, Accessibility config, en/pt-BR strings
-│   └── kotlin/com/pulsetap/app/
+│   └── kotlin/online/prinako/pulsetap/app/
 │       ├── MainActivity.kt               # Channel handler & Android settings intents
 │       ├── models/NativeScriptModels.kt  # JSON schema matching Dart models
 │       ├── overlay/OverlayController.kt  # Floating bar, draggable markers & swipe lines

@@ -1,4 +1,4 @@
-package com.pulsetap.app.overlay
+package online.prinako.pulsetap.app.overlay
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -18,8 +18,8 @@ import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import com.pulsetap.app.models.NativeScript
-import com.pulsetap.app.models.NativeStep
+import online.prinako.pulsetap.app.models.NativeScript
+import online.prinako.pulsetap.app.models.NativeStep
 
 private data class MarkerEntry(
     val stepIndex: Int,

@@ -1,14 +1,14 @@
-package com.pulsetap.app.service
+package online.prinako.pulsetap.app.service
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Path
-import com.pulsetap.app.models.NativeScript
-import com.pulsetap.app.models.NativeStep
-import com.pulsetap.app.models.StopCondition
-import com.pulsetap.app.vision.VisionNative
+import online.prinako.pulsetap.app.models.NativeScript
+import online.prinako.pulsetap.app.models.NativeStep
+import online.prinako.pulsetap.app.models.StopCondition
+import online.prinako.pulsetap.app.vision.VisionNative
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

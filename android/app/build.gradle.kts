@@ -15,7 +15,7 @@ if (hasReleaseKeystore) {
 }
 
 android {
-    namespace = "com.pulsetap.app"
+    namespace = "online.prinako.pulsetap.app"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -25,7 +25,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.pulsetap.app"
+        applicationId = "online.prinako.pulsetap.app"
         minSdk = 24
         targetSdk = 36
         versionCode = flutter.versionCode

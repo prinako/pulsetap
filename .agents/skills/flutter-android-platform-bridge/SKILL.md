@@ -9,16 +9,16 @@ description: >-
 
 # PulseTap Flutter ↔ Android Platform Bridge
 
-PulseTap delegates privileged Android automation (gesture injection and floating overlays) to native Kotlin code under `android/app/src/main/kotlin/com/pulsetap/app/`.
+PulseTap delegates privileged Android automation (gesture injection and floating overlays) to native Kotlin code under `android/app/src/main/kotlin/online/prinako/pulsetap/app/`.
 
 ## 1. Channel Contract
 
 Keep channel names and method signatures identical on both sides:
 
-- **Control MethodChannel:** `com.pulsetap.app/control`
+- **Control MethodChannel:** `online.prinako.pulsetap.app/control`
   - Dart: `lib/services/pulsetap_bridge.dart`
-  - Kotlin: `android/app/src/main/kotlin/com/pulsetap/app/MainActivity.kt`
-- **Event EventChannel:** `com.pulsetap.app/events`
+  - Kotlin: `android/app/src/main/kotlin/online/prinako/pulsetap/app/MainActivity.kt`
+- **Event EventChannel:** `online.prinako.pulsetap.app/events`
   - Dart: `PulseTapBridge.events` (`ServiceStateBridgeEvent`, `ScriptUpdatedBridgeEvent`, `ExecutionLogBridgeEvent`)
   - Kotlin: `ServiceEventBus.emit(type, payload)` (always posts on `Looper.getMainLooper()`)
 
@@ -27,7 +27,7 @@ Keep channel names and method signatures identical on both sides:
 Whenever you add or rename a field on `ClickScript`, `ClickStep`, or `StopCondition`:
 
 1. Update Dart serialization in `lib/models/click_script.dart` (`toJson` / `fromJson`).
-2. Update Kotlin serialization in `android/app/src/main/kotlin/com/pulsetap/app/models/NativeScriptModels.kt`.
+2. Update Kotlin serialization in `android/app/src/main/kotlin/online/prinako/pulsetap/app/models/NativeScriptModels.kt`.
 3. Keep `type` discriminators extensible (`"tap"`, `"swipe"`, future `"image_match"` / `"color_match"`) and provide safe defaults in `fromJson` so older saved SQLite scripts never crash on load.
 4. Add or update a round-trip test in `test/models/click_script_test.dart` and channel mock test in `test/services/pulsetap_bridge_test.dart`.
 

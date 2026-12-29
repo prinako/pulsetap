@@ -1,4 +1,4 @@
-package com.pulsetap.app.models
+package online.prinako.pulsetap.app.models
 
 import android.content.Context
 import org.json.JSONArray

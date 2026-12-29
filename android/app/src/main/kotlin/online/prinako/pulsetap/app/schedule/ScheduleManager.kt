@@ -1,12 +1,12 @@
-package com.pulsetap.app.schedule
+package online.prinako.pulsetap.app.schedule
 
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import com.pulsetap.app.models.NativeAutomationStore
-import com.pulsetap.app.models.NativeSchedule
+import online.prinako.pulsetap.app.models.NativeAutomationStore
+import online.prinako.pulsetap.app.models.NativeSchedule
 import java.util.Calendar
 
 object ScheduleManager {

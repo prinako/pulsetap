@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const controlChannel = MethodChannel('com.pulsetap.app/control');
+  const controlChannel = MethodChannel('online.prinako.pulsetap.app/control');
   final calls = <MethodCall>[];
 
   setUp(() {

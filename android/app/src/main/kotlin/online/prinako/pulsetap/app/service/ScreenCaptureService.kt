@@ -1,4 +1,4 @@
-package com.pulsetap.app.service
+package online.prinako.pulsetap.app.service
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -17,7 +17,7 @@ import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
-import com.pulsetap.app.R
+import online.prinako.pulsetap.app.R
 import java.io.File
 import java.io.FileOutputStream
 
@@ -190,7 +190,7 @@ class ScreenCaptureService : Service() {
     }
 
     companion object {
-        const val ACTION_STOP = "com.pulsetap.app.STOP_CAPTURE"
+        const val ACTION_STOP = "online.prinako.pulsetap.app.STOP_CAPTURE"
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_RESULT_DATA = "result_data"
         private const val CHANNEL_ID = "pulsetap_capture"

@@ -1,11 +1,11 @@
-package com.pulsetap.app.schedule
+package online.prinako.pulsetap.app.schedule
 
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.pulsetap.app.models.NativeAutomationStore
-import com.pulsetap.app.service.PulseTapAccessibilityService
-import com.pulsetap.app.service.ServiceEventBus
+import online.prinako.pulsetap.app.models.NativeAutomationStore
+import online.prinako.pulsetap.app.service.PulseTapAccessibilityService
+import online.prinako.pulsetap.app.service.ServiceEventBus
 import org.json.JSONObject
 
 class ScheduledRunReceiver : BroadcastReceiver() {

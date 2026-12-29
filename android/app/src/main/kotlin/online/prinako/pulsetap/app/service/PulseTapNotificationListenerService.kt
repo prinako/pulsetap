@@ -1,9 +1,9 @@
-package com.pulsetap.app.service
+package online.prinako.pulsetap.app.service
 
 import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-import com.pulsetap.app.models.NativeAutomationStore
+import online.prinako.pulsetap.app.models.NativeAutomationStore
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
 
