@@ -173,6 +173,13 @@ class AppStrings {
     required this.accessibilityDisclosurePrivacy,
     required this.decline,
     required this.acceptAndContinue,
+    required this.aboutGroup,
+    required this.privacyPolicy,
+    required this.privacyPolicySub,
+    required this.privacyPolicyOnlineUrl,
+    required this.copyUrl,
+    required this.urlCopied,
+    required this.privacyPolicyFullText,
   });
 
   final String localeCode;
@@ -343,6 +350,13 @@ class AppStrings {
   final String accessibilityDisclosurePrivacy;
   final String decline;
   final String acceptAndContinue;
+  final String aboutGroup;
+  final String privacyPolicy;
+  final String privacyPolicySub;
+  final String privacyPolicyOnlineUrl;
+  final String copyUrl;
+  final String urlCopied;
+  final String privacyPolicyFullText;
 
   static AppStrings resolve(String localeCode, [Locale? systemLocale]) {
     if (localeCode == 'pt_BR') return ptBr;
@@ -532,6 +546,22 @@ class AppStrings {
         'Privacy guarantee: PulseTap does NOT read screen text, passwords, or personal messages, and does NOT collect, transmit, or share any data off your device.',
     decline: 'Decline',
     acceptAndContinue: 'Accept & Open Settings',
+    aboutGroup: 'About & Privacy',
+    privacyPolicy: 'Privacy Policy',
+    privacyPolicySub: '100% offline • No data collected or shared',
+    privacyPolicyOnlineUrl: 'Public Webpage URL',
+    copyUrl: 'Copy URL',
+    urlCopied: 'Privacy Policy URL copied',
+    privacyPolicyFullText:
+        'PulseTap (online.prinako.pulsetap.app) is a 100% offline Android gesture automation utility.\n\n'
+        '1. No Data Collection or Sharing\n'
+        'PulseTap does not collect, transmit, sell, or share any personal or sensitive data with the developer or any third party. There are no ads, analytics, or trackers.\n\n'
+        '2. Local Storage Only\n'
+        'Scripts, notification rules, schedules, settings, and logs stay exclusively on your device (SQLite & SharedPreferences). Uninstalling removes all local data.\n\n'
+        '3. Sensitive Permissions\n'
+        '• AccessibilityService: Used strictly to dispatch tap, swipe, and pinch gestures, display the floating bar, and handle Volume-Down emergency stop. Window content retrieval is disabled.\n'
+        '• Screen Capture (MediaProjection): Optional, processed only in memory for Color/Image Match steps and immediately recycled.\n'
+        '• Notification Access & Exact Alarms: Optional, used only locally for user-created Notification Triggers and Schedules.',
   );
 
   static final ptBr = AppStrings(
@@ -715,6 +745,22 @@ class AppStrings {
         'Garantia de privacidade: o PulseTap NÃO lê textos da tela, senhas ou mensagens pessoais e NÃO coleta, transmite nem compartilha dados fora do seu dispositivo.',
     decline: 'Recusar',
     acceptAndContinue: 'Aceitar e Abrir Ajustes',
+    aboutGroup: 'Sobre e Privacidade',
+    privacyPolicy: 'Política de Privacidade',
+    privacyPolicySub: '100% offline • Nenhum dado coletado ou compartilhado',
+    privacyPolicyOnlineUrl: 'URL Pública da Página',
+    copyUrl: 'Copiar URL',
+    urlCopied: 'URL da Política de Privacidade copiada',
+    privacyPolicyFullText:
+        'O PulseTap (online.prinako.pulsetap.app) é um utilitário Android 100% offline de automação de gestos.\n\n'
+        '1. Nenhuma Coleta ou Compartilhamento\n'
+        'O PulseTap não coleta, transmite, vende nem compartilha dados pessoais ou sensíveis com o desenvolvedor ou terceiros. Sem anúncios, analytics ou rastreadores.\n\n'
+        '2. Armazenamento Apenas Local\n'
+        'Scripts, gatilhos, agendamentos, ajustes e registros ficam salvos exclusivamente no dispositivo (SQLite e SharedPreferences). Desinstalar apaga tudo.\n\n'
+        '3. Permissões Sensíveis\n'
+        '• Serviço de Acessibilidade: Usado estritamente para executar toques, deslizes e pinças, exibir a barra flutuante e detectar o botão Volume-Menos. A leitura de conteúdo da tela é desativada.\n'
+        '• Captura de Tela (MediaProjection): Opcional, processada apenas em memória para Cor/Imagem e descartada imediatamente.\n'
+        '• Acesso a Notificações e Alarmes Exatos: Opcionais, usados localmente para Gatilhos e Agendamentos.',
   );
 }
 

@@ -5,6 +5,7 @@ import '../data/script_repository.dart';
 import '../l10n/app_strings.dart';
 import '../models/click_script.dart';
 import '../theme/app_theme.dart';
+import 'privacy_policy_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -222,6 +223,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _preview(_settings.copyWith(defaultRandomRadiusPx: v)),
             onChangeEnd: (v) =>
                 _commit(_settings.copyWith(defaultRandomRadiusPx: v)),
+          ),
+          const SizedBox(height: 20),
+          _GroupTitle(s.aboutGroup),
+          const SizedBox(height: 10),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              leading: const Icon(
+                Icons.privacy_tip_outlined,
+                color: AppColors.primary,
+              ),
+              title: Text(s.privacyPolicy),
+              subtitle: Text(
+                s.privacyPolicySub,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const PrivacyPolicyScreen(),
+                  ),
+                );
+              },
+            ),
           ),
         ],
       ),
