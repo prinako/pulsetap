@@ -18,7 +18,13 @@ abstract class ScriptStore {
 }
 
 class SqliteScriptRepository implements ScriptStore {
+  static const int _maxStoredLogs = 500;
   Database? _db;
+  SharedPreferences? _prefs;
+
+  Future<SharedPreferences> get _preferences async {
+    return _prefs ??= await SharedPreferences.getInstance();
+  }
 
   Future<Database> get _database async {
     if (_db != null) return _db!;
@@ -26,7 +32,7 @@ class SqliteScriptRepository implements ScriptStore {
     final dbPath = p.join(dbDir, 'pulsetap.db');
     _db = await openDatabase(
       dbPath,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE scripts (
@@ -36,6 +42,9 @@ class SqliteScriptRepository implements ScriptStore {
             updated_at_ms INTEGER NOT NULL
           )
         ''');
+        await db.execute(
+          'CREATE INDEX idx_scripts_updated_at ON scripts(updated_at_ms DESC)',
+        );
         await db.execute('''
           CREATE TABLE execution_logs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -46,6 +55,19 @@ class SqliteScriptRepository implements ScriptStore {
             script_name TEXT NOT NULL
           )
         ''');
+        await db.execute(
+          'CREATE INDEX idx_logs_timestamp ON execution_logs(timestamp_ms DESC)',
+        );
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_scripts_updated_at ON scripts(updated_at_ms DESC)',
+          );
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_logs_timestamp ON execution_logs(timestamp_ms DESC)',
+          );
+        }
       },
     );
     return _db!;
@@ -102,6 +124,14 @@ class SqliteScriptRepository implements ScriptStore {
   Future<void> insertLog(ExecutionLogEntry entry) async {
     final db = await _database;
     await db.insert('execution_logs', entry.toDbMap());
+    await db.execute('''
+      DELETE FROM execution_logs
+      WHERE id NOT IN (
+        SELECT id FROM execution_logs
+        ORDER BY timestamp_ms DESC
+        LIMIT $_maxStoredLogs
+      )
+    ''');
   }
 
   @override
@@ -112,7 +142,7 @@ class SqliteScriptRepository implements ScriptStore {
 
   @override
   Future<AppSettings> loadSettings() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _preferences;
     return AppSettings(
       defaultDelayMs: prefs.getInt('defaultDelayMs') ?? 300,
       defaultTapDurationMs: prefs.getInt('defaultTapDurationMs') ?? 50,
@@ -126,7 +156,7 @@ class SqliteScriptRepository implements ScriptStore {
 
   @override
   Future<void> saveSettings(AppSettings settings) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _preferences;
     await prefs.setInt('defaultDelayMs', settings.defaultDelayMs);
     await prefs.setInt('defaultTapDurationMs', settings.defaultTapDurationMs);
     await prefs.setInt('defaultSwipeDurationMs', settings.defaultSwipeDurationMs);

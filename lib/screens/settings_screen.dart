@@ -39,7 +39,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<void> _update(AppSettings next) async {
+  void _preview(AppSettings next) {
+    setState(() => _settings = next);
+  }
+
+  Future<void> _commit(AppSettings next) async {
     setState(() => _settings = next);
     widget.onSettingsChanged(next);
     await widget.store.saveSettings(next);
@@ -48,7 +52,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _resetDefaults() async {
     final s = AppStringsScope.of(context);
     final defaults = AppSettings(localeCode: _settings.localeCode);
-    await _update(defaults);
+    await _commit(defaults);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(s.restoredDefaults)),
@@ -96,7 +100,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                   selected: {_settings.localeCode},
                   onSelectionChanged: (sel) {
-                    _update(_settings.copyWith(localeCode: sel.first));
+                    _commit(_settings.copyWith(localeCode: sel.first));
                   },
                 ),
               ),
@@ -149,7 +153,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             max: 68,
             divisions: 20,
             onChanged: (v) =>
-                _update(_settings.copyWith(markerSizeDp: v.round())),
+                _preview(_settings.copyWith(markerSizeDp: v.round())),
+            onChangeEnd: (v) =>
+                _commit(_settings.copyWith(markerSizeDp: v.round())),
           ),
           _SliderCard(
             icon: Icons.opacity_rounded,
@@ -159,7 +165,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             min: 0.3,
             max: 1.0,
             divisions: 14,
-            onChanged: (v) => _update(_settings.copyWith(markerOpacity: v)),
+            onChanged: (v) => _preview(_settings.copyWith(markerOpacity: v)),
+            onChangeEnd: (v) => _commit(_settings.copyWith(markerOpacity: v)),
           ),
           const SizedBox(height: 20),
           _GroupTitle(s.defaultGestureTiming),
@@ -173,7 +180,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             max: 2000,
             divisions: 39,
             onChanged: (v) =>
-                _update(_settings.copyWith(defaultDelayMs: v.round())),
+                _preview(_settings.copyWith(defaultDelayMs: v.round())),
+            onChangeEnd: (v) =>
+                _commit(_settings.copyWith(defaultDelayMs: v.round())),
           ),
           _SliderCard(
             icon: Icons.touch_app_outlined,
@@ -184,7 +193,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             max: 500,
             divisions: 49,
             onChanged: (v) =>
-                _update(_settings.copyWith(defaultTapDurationMs: v.round())),
+                _preview(_settings.copyWith(defaultTapDurationMs: v.round())),
+            onChangeEnd: (v) =>
+                _commit(_settings.copyWith(defaultTapDurationMs: v.round())),
           ),
           _SliderCard(
             icon: Icons.swipe_outlined,
@@ -195,7 +206,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             max: 1500,
             divisions: 28,
             onChanged: (v) =>
-                _update(_settings.copyWith(defaultSwipeDurationMs: v.round())),
+                _preview(_settings.copyWith(defaultSwipeDurationMs: v.round())),
+            onChangeEnd: (v) =>
+                _commit(_settings.copyWith(defaultSwipeDurationMs: v.round())),
           ),
           _SliderCard(
             icon: Icons.grain_rounded,
@@ -206,7 +219,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             max: 40,
             divisions: 40,
             onChanged: (v) =>
-                _update(_settings.copyWith(defaultRandomRadiusPx: v)),
+                _preview(_settings.copyWith(defaultRandomRadiusPx: v)),
+            onChangeEnd: (v) =>
+                _commit(_settings.copyWith(defaultRandomRadiusPx: v)),
           ),
         ],
       ),
@@ -288,6 +303,7 @@ class _SliderCard extends StatelessWidget {
     required this.max,
     required this.divisions,
     required this.onChanged,
+    required this.onChangeEnd,
   });
 
   final IconData icon;
@@ -298,6 +314,7 @@ class _SliderCard extends StatelessWidget {
   final double max;
   final int divisions;
   final ValueChanged<double> onChanged;
+  final ValueChanged<double> onChangeEnd;
 
   @override
   Widget build(BuildContext context) {
@@ -348,6 +365,7 @@ class _SliderCard extends StatelessWidget {
                 max: max,
                 divisions: divisions,
                 onChanged: onChanged,
+                onChangeEnd: onChangeEnd,
               ),
             ],
           ),

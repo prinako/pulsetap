@@ -10,15 +10,16 @@ PulseTap is an Android-only gesture automation app combining:
 
 ## Non-Negotiable Rules
 
-1. **Always use FVM** (`fvm flutter ...`, `fvm dart ...`). The SDK is pinned in `.fvmrc`.
-2. **Use JDK 17 for Android Gradle builds** if the host default JDK is newer:
+1. **Never work on `main`:** Do not make edits, commits, or direct pushes on the `main` branch. Always create a dedicated feature/fix/chore branch (e.g., `feat/...`, `fix/...`, `chore/...`), commit there, push the branch, and open a Pull Request into `main`.
+2. **Always use FVM** (`fvm flutter ...`, `fvm dart ...`). The SDK is pinned in `.fvmrc`.
+3. **Use JDK 17 for Android Gradle builds** if the host default JDK is newer:
    ```bash
    JAVA_HOME=/usr/lib/jvm/java-17-openjdk fvm flutter build apk --debug
    ```
-3. **Keep `en-US` and `pt-BR` in sync:** Every user-facing string belongs in `lib/l10n/app_strings.dart` (`AppStrings.enUs` and `AppStrings.ptBr`) and is read via `AppStringsScope.of(context)`. Android service strings live in `android/app/src/main/res/values/strings.xml` and `values-pt-rBR/strings.xml`.
-4. **Keep Dart & Kotlin schemas in lockstep:** Changes to `ClickScript`, `ClickStep`, or `StopCondition` in `lib/models/click_script.dart` must match `android/app/src/main/kotlin/com/pulsetap/app/models/NativeScriptModels.kt` and platform channels `com.pulsetap.app/control` / `com.pulsetap.app/events`.
-5. **Preserve overlay touch pass-through:** Target markers in `OverlayController.kt` must enable `FLAG_NOT_TOUCHABLE` while `GestureRunner` is running and clear it when paused/stopped.
-6. **Keep widget tests isolated:** Use `InMemoryScriptRepository` and a fake `PulseTapBridge` in `test/` instead of touching native SQLite or live platform channels.
+4. **Keep `en-US` and `pt-BR` in sync:** Every user-facing string belongs in `lib/l10n/app_strings.dart` (`AppStrings.enUs` and `AppStrings.ptBr`) and is read via `AppStringsScope.of(context)`. Android service strings live in `android/app/src/main/res/values/strings.xml` and `values-pt-rBR/strings.xml`.
+5. **Keep Dart & Kotlin schemas in lockstep:** Changes to `ClickScript`, `ClickStep`, or `StopCondition` in `lib/models/click_script.dart` must match `android/app/src/main/kotlin/com/pulsetap/app/models/NativeScriptModels.kt` and platform channels `com.pulsetap.app/control` / `com.pulsetap.app/events`.
+6. **Preserve overlay touch pass-through:** Target markers in `OverlayController.kt` must enable `FLAG_NOT_TOUCHABLE` while `GestureRunner` is running and clear it when paused/stopped.
+7. **Keep widget tests isolated:** Use `InMemoryScriptRepository` and a fake `PulseTapBridge` in `test/` instead of touching native SQLite or live platform channels.
 
 ## Workspace Skills
 

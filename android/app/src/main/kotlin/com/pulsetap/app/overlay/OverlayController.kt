@@ -51,7 +51,7 @@ class OverlayController(
             currentScript = script
             targetsVisible = true
             isRunning = false
-            addSwipeLineOverlay()
+            syncSwipeLineOverlay(script.steps)
             renderAllMarkers()
             addControlBar()
         }
@@ -66,7 +66,9 @@ class OverlayController(
 
     fun setRunningState(running: Boolean, paused: Boolean) {
         mainHandler.post {
-            isRunning = running && !paused
+            val newRunning = running && !paused
+            if (newRunning == isRunning) return@post
+            isRunning = newRunning
             playPauseButton?.text = if (isRunning) "⏸" else "▶"
             playPauseButton?.setTextColor(
                 if (isRunning) Color.parseColor("#FFAB40") else Color.parseColor("#69F0AE")
@@ -92,23 +94,37 @@ class OverlayController(
         context.resources.displayMetrics
     ).toInt()
 
-    private fun addSwipeLineOverlay() {
-        val view = SwipeLineOverlayView(context)
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT,
-            overlayWindowType(),
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-            PixelFormat.TRANSLUCENT
-        )
-        try {
-            windowManager.addView(view, params)
-            swipeLineView = view
-        } catch (_: Exception) {
+    private fun syncSwipeLineOverlay(steps: List<NativeStep>) {
+        val hasSwipe = steps.any { it.type == NativeStep.TYPE_SWIPE }
+        if (!hasSwipe) {
+            swipeLineView?.let {
+                try {
+                    windowManager.removeView(it)
+                } catch (_: Exception) {
+                }
+            }
             swipeLineView = null
+            return
         }
+        if (swipeLineView == null) {
+            val view = SwipeLineOverlayView(context)
+            val params = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.MATCH_PARENT,
+                overlayWindowType(),
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.TRANSLUCENT
+            )
+            try {
+                windowManager.addView(view, params)
+                swipeLineView = view
+            } catch (_: Exception) {
+                swipeLineView = null
+            }
+        }
+        swipeLineView?.updateSteps(steps)
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -265,17 +281,18 @@ class OverlayController(
 
         script.steps.forEachIndexed { index, step ->
             val number = index + 1
+            val isSwipe = step.type == NativeStep.TYPE_SWIPE
             addMarkerBadge(
                 label = number.toString(),
                 centerX = step.x,
                 centerY = step.y,
                 sizePx = sizePx,
                 opacity = script.markerOpacity,
-                fillHex = if (step.type == NativeStep.TYPE_SWIPE) "#CC7C3AED" else "#CC2563EB",
+                fillHex = if (isSwipe) "#CC7C3AED" else "#CC2563EB",
                 onMoved = { newX, newY ->
                     step.x = newX
                     step.y = newY
-                    swipeLineView?.updateSteps(script.steps)
+                    if (isSwipe) swipeLineView?.redraw()
                 },
                 onMoveFinished = { onScriptMutated(script) },
                 onLongPress = {
@@ -287,7 +304,7 @@ class OverlayController(
                 }
             )
 
-            if (step.type == NativeStep.TYPE_SWIPE) {
+            if (isSwipe) {
                 addMarkerBadge(
                     label = "${number}E",
                     centerX = step.endX,
@@ -298,7 +315,7 @@ class OverlayController(
                     onMoved = { newX, newY ->
                         step.endX = newX
                         step.endY = newY
-                        swipeLineView?.updateSteps(script.steps)
+                        swipeLineView?.redraw()
                     },
                     onMoveFinished = { onScriptMutated(script) },
                     onLongPress = {}
@@ -306,7 +323,7 @@ class OverlayController(
             }
         }
 
-        swipeLineView?.updateSteps(script.steps)
+        syncSwipeLineOverlay(script.steps)
         if (!targetsVisible) {
             markerViews.forEach { (v, _) -> v.visibility = View.GONE }
             swipeLineView?.visibility = View.GONE
@@ -467,6 +484,10 @@ private class SwipeLineOverlayView(context: Context) : View(context) {
 
     fun updateSteps(newSteps: List<NativeStep>) {
         steps = newSteps.filter { it.type == NativeStep.TYPE_SWIPE }
+        invalidate()
+    }
+
+    fun redraw() {
         invalidate()
     }
 
