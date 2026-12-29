@@ -76,7 +76,8 @@ class _ScriptEditorScreenState extends State<ScriptEditorScreen> {
     final repeatCtrl = TextEditingController(text: step.repeatCount.toString());
     var type = step.type;
 
-    final updated = await showModalBottomSheet<ClickStep>(
+    try {
+      final updated = await showModalBottomSheet<ClickStep>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
@@ -260,8 +261,18 @@ class _ScriptEditorScreenState extends State<ScriptEditorScreen> {
       },
     );
 
-    if (updated != null && mounted) {
-      setState(() => _steps[index] = updated);
+      if (updated != null && mounted) {
+        setState(() => _steps[index] = updated);
+      }
+    } finally {
+      xCtrl.dispose();
+      yCtrl.dispose();
+      endXCtrl.dispose();
+      endYCtrl.dispose();
+      delayCtrl.dispose();
+      durCtrl.dispose();
+      jitterCtrl.dispose();
+      repeatCtrl.dispose();
     }
   }
 

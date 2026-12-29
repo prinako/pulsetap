@@ -11,6 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -71,6 +72,9 @@ class GestureRunner(
         onStateChanged(true, false, 0, -1)
         onLog("info", "Started '${script.name}' (${script.steps.size} target(s)).")
 
+        val stepsSnapshot = script.steps.toList()
+        if (stepsSnapshot.isEmpty()) return
+
         runnerJob = scope.launch {
             try {
                 while (isActive && isRunning) {
@@ -78,9 +82,6 @@ class GestureRunner(
                         onLog("info", "Stop condition reached after $completedCycles cycle(s).")
                         break
                     }
-
-                    val stepsSnapshot = script.steps.toList()
-                    if (stepsSnapshot.isEmpty()) break
 
                     for ((index, step) in stepsSnapshot.withIndex()) {
                         if (!isActive || !isRunning) break
@@ -151,6 +152,11 @@ class GestureRunner(
         if (emitLog && wasRunning) {
             onLog("info", "Stopped execution after $completedCycles cycle(s).")
         }
+    }
+
+    fun destroy() {
+        stop(emitLog = false)
+        scope.cancel()
     }
 
     private fun shouldStop(

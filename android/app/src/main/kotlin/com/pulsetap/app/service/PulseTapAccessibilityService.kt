@@ -11,6 +11,10 @@ class PulseTapAccessibilityService : AccessibilityService() {
 
     private lateinit var overlayController: OverlayController
     private lateinit var gestureRunner: GestureRunner
+    private var lastStateEmitMs: Long = 0L
+    private var lastEmittedRunning: Boolean? = null
+    private var lastEmittedPaused: Boolean? = null
+    private var lastEmittedOverlay: Boolean? = null
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -112,13 +116,35 @@ class PulseTapAccessibilityService : AccessibilityService() {
         put("activeStepIndex", gestureRunner.activeStepIndex)
     }
 
-    private fun emitState(running: Boolean, paused: Boolean, cycles: Int, stepIdx: Int) {
+    private fun emitState(
+        running: Boolean,
+        paused: Boolean,
+        cycles: Int,
+        stepIdx: Int,
+        force: Boolean = false
+    ) {
+        val isActiveRunning = running && !paused
+        val overlayVisible = ::overlayController.isInitialized && overlayController.isShowing
+        val now = System.currentTimeMillis()
+        val transitionChanged = isActiveRunning != lastEmittedRunning ||
+            paused != lastEmittedPaused ||
+            overlayVisible != lastEmittedOverlay
+
+        if (!force && !transitionChanged && (now - lastStateEmitMs) < STATE_EMIT_INTERVAL_MS) {
+            return
+        }
+
+        lastStateEmitMs = now
+        lastEmittedRunning = isActiveRunning
+        lastEmittedPaused = paused
+        lastEmittedOverlay = overlayVisible
+
         ServiceEventBus.emit(
             "service_state",
             JSONObject().apply {
                 put("accessibilityConnected", instance != null)
-                put("overlayVisible", ::overlayController.isInitialized && overlayController.isShowing)
-                put("isRunning", running && !paused)
+                put("overlayVisible", overlayVisible)
+                put("isRunning", isActiveRunning)
                 put("isPaused", paused)
                 put("completedCycles", cycles)
                 put("activeStepIndex", stepIdx)
@@ -128,7 +154,7 @@ class PulseTapAccessibilityService : AccessibilityService() {
 
     private fun teardown() {
         if (::gestureRunner.isInitialized) {
-            gestureRunner.stop(emitLog = false)
+            gestureRunner.destroy()
         }
         if (::overlayController.isInitialized) {
             overlayController.hide()
@@ -148,6 +174,8 @@ class PulseTapAccessibilityService : AccessibilityService() {
     }
 
     companion object {
+        private const val STATE_EMIT_INTERVAL_MS = 300L
+
         @Volatile
         var instance: PulseTapAccessibilityService? = null
             private set
