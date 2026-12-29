@@ -393,6 +393,7 @@ class _AutomationScreenState extends State<AutomationScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'automation_new_trigger_fab',
         onPressed: () =>
             _section == 0 ? _openRuleDialog() : _openScheduleDialog(),
         backgroundColor: AppColors.accentDeep,
