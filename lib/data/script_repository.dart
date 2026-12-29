@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
@@ -8,6 +10,14 @@ abstract class ScriptStore {
   Future<List<ClickScript>> loadScripts();
   Future<void> saveScript(ClickScript script);
   Future<void> deleteScript(String id);
+
+  Future<List<NotificationRule>> loadNotificationRules();
+  Future<void> saveNotificationRule(NotificationRule rule);
+  Future<void> deleteNotificationRule(String id);
+
+  Future<List<ScheduledTask>> loadSchedules();
+  Future<void> saveSchedule(ScheduledTask schedule);
+  Future<void> deleteSchedule(String id);
 
   Future<List<ExecutionLogEntry>> loadLogs({int limit = 200});
   Future<void> insertLog(ExecutionLogEntry entry);
@@ -32,7 +42,7 @@ class SqliteScriptRepository implements ScriptStore {
     final dbPath = p.join(dbDir, 'pulsetap.db');
     _db = await openDatabase(
       dbPath,
-      version: 2,
+      version: 3,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE scripts (
@@ -58,6 +68,7 @@ class SqliteScriptRepository implements ScriptStore {
         await db.execute(
           'CREATE INDEX idx_logs_timestamp ON execution_logs(timestamp_ms DESC)',
         );
+        await _createAutomationTables(db);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -68,9 +79,27 @@ class SqliteScriptRepository implements ScriptStore {
             'CREATE INDEX IF NOT EXISTS idx_logs_timestamp ON execution_logs(timestamp_ms DESC)',
           );
         }
+        if (oldVersion < 3) {
+          await _createAutomationTables(db);
+        }
       },
     );
     return _db!;
+  }
+
+  Future<void> _createAutomationTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS notification_rules (
+        id TEXT PRIMARY KEY,
+        payload TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS scheduled_tasks (
+        id TEXT PRIMARY KEY,
+        payload TEXT NOT NULL
+      )
+    ''');
   }
 
   @override
@@ -107,6 +136,64 @@ class SqliteScriptRepository implements ScriptStore {
   Future<void> deleteScript(String id) async {
     final db = await _database;
     await db.delete('scripts', where: 'id = ?', whereArgs: [id]);
+  }
+
+  @override
+  Future<List<NotificationRule>> loadNotificationRules() async {
+    final db = await _database;
+    final rows = await db.query('notification_rules');
+    return rows
+        .map(
+          (r) => NotificationRule.fromJson(
+            jsonDecode(r['payload'] as String) as Map<String, dynamic>,
+          ),
+        )
+        .toList();
+  }
+
+  @override
+  Future<void> saveNotificationRule(NotificationRule rule) async {
+    final db = await _database;
+    await db.insert(
+      'notification_rules',
+      {'id': rule.id, 'payload': jsonEncode(rule.toJson())},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  @override
+  Future<void> deleteNotificationRule(String id) async {
+    final db = await _database;
+    await db.delete('notification_rules', where: 'id = ?', whereArgs: [id]);
+  }
+
+  @override
+  Future<List<ScheduledTask>> loadSchedules() async {
+    final db = await _database;
+    final rows = await db.query('scheduled_tasks');
+    return rows
+        .map(
+          (r) => ScheduledTask.fromJson(
+            jsonDecode(r['payload'] as String) as Map<String, dynamic>,
+          ),
+        )
+        .toList();
+  }
+
+  @override
+  Future<void> saveSchedule(ScheduledTask schedule) async {
+    final db = await _database;
+    await db.insert(
+      'scheduled_tasks',
+      {'id': schedule.id, 'payload': jsonEncode(schedule.toJson())},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  @override
+  Future<void> deleteSchedule(String id) async {
+    final db = await _database;
+    await db.delete('scheduled_tasks', where: 'id = ?', whereArgs: [id]);
   }
 
   @override
@@ -169,6 +256,8 @@ class SqliteScriptRepository implements ScriptStore {
 
 class InMemoryScriptRepository implements ScriptStore {
   final List<ClickScript> _scripts = [];
+  final List<NotificationRule> _rules = [];
+  final List<ScheduledTask> _schedules = [];
   final List<ExecutionLogEntry> _logs = [];
   AppSettings _settings = const AppSettings();
 
@@ -184,6 +273,36 @@ class InMemoryScriptRepository implements ScriptStore {
   @override
   Future<void> deleteScript(String id) async {
     _scripts.removeWhere((s) => s.id == id);
+  }
+
+  @override
+  Future<List<NotificationRule>> loadNotificationRules() async =>
+      List.unmodifiable(_rules);
+
+  @override
+  Future<void> saveNotificationRule(NotificationRule rule) async {
+    _rules.removeWhere((r) => r.id == rule.id);
+    _rules.insert(0, rule);
+  }
+
+  @override
+  Future<void> deleteNotificationRule(String id) async {
+    _rules.removeWhere((r) => r.id == id);
+  }
+
+  @override
+  Future<List<ScheduledTask>> loadSchedules() async =>
+      List.unmodifiable(_schedules);
+
+  @override
+  Future<void> saveSchedule(ScheduledTask schedule) async {
+    _schedules.removeWhere((s) => s.id == schedule.id);
+    _schedules.insert(0, schedule);
+  }
+
+  @override
+  Future<void> deleteSchedule(String id) async {
+    _schedules.removeWhere((s) => s.id == id);
   }
 
   @override

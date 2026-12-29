@@ -14,7 +14,15 @@ data class NativeStep(
     var delayAfterMs: Long = 300L,
     var durationMs: Long = 50L,
     var randomRadiusPx: Float = 0f,
-    var repeatCount: Int = 1
+    var repeatCount: Int = 1,
+    var targetColorArgb: Int? = null,
+    var colorTolerance: Int = 20,
+    var templateImagePath: String = "",
+    var matchThreshold: Float = 0.85f,
+    var timeoutMs: Long = 5000L,
+    var onMatchStepIndex: Int? = null,
+    var onMissAction: String = MISS_SKIP,
+    var onMissStepIndex: Int? = null
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -27,11 +35,27 @@ data class NativeStep(
         put("durationMs", durationMs)
         put("randomRadiusPx", randomRadiusPx.toDouble())
         put("repeatCount", repeatCount)
+        if (targetColorArgb != null) put("targetColorArgb", targetColorArgb)
+        put("colorTolerance", colorTolerance)
+        put("templateImagePath", templateImagePath)
+        put("matchThreshold", matchThreshold.toDouble())
+        put("timeoutMs", timeoutMs)
+        if (onMatchStepIndex != null) put("onMatchStepIndex", onMatchStepIndex)
+        put("onMissAction", onMissAction)
+        if (onMissStepIndex != null) put("onMissStepIndex", onMissStepIndex)
     }
 
     companion object {
         const val TYPE_TAP = "tap"
         const val TYPE_SWIPE = "swipe"
+        const val TYPE_PINCH = "pinch"
+        const val TYPE_COLOR_MATCH = "color_match"
+        const val TYPE_IMAGE_MATCH = "image_match"
+
+        const val MISS_WAIT = "wait"
+        const val MISS_SKIP = "skip"
+        const val MISS_JUMP = "jump"
+        const val MISS_STOP = "stop"
 
         fun fromJson(obj: JSONObject): NativeStep = NativeStep(
             id = obj.optString("id", UUID.randomUUID().toString()),
@@ -43,7 +67,27 @@ data class NativeStep(
             delayAfterMs = obj.optLong("delayAfterMs", 300L).coerceAtLeast(10L),
             durationMs = obj.optLong("durationMs", 50L).coerceAtLeast(1L),
             randomRadiusPx = obj.optDouble("randomRadiusPx", 0.0).toFloat().coerceAtLeast(0f),
-            repeatCount = obj.optInt("repeatCount", 1).coerceAtLeast(1)
+            repeatCount = obj.optInt("repeatCount", 1).coerceAtLeast(1),
+            targetColorArgb = if (obj.has("targetColorArgb") && !obj.isNull("targetColorArgb")) {
+                obj.optInt("targetColorArgb")
+            } else {
+                null
+            },
+            colorTolerance = obj.optInt("colorTolerance", 20).coerceIn(0, 255),
+            templateImagePath = obj.optString("templateImagePath", ""),
+            matchThreshold = obj.optDouble("matchThreshold", 0.85).toFloat().coerceIn(0.3f, 0.99f),
+            timeoutMs = obj.optLong("timeoutMs", 5000L).coerceIn(200L, 120_000L),
+            onMatchStepIndex = if (obj.has("onMatchStepIndex") && !obj.isNull("onMatchStepIndex")) {
+                obj.optInt("onMatchStepIndex")
+            } else {
+                null
+            },
+            onMissAction = obj.optString("onMissAction", MISS_SKIP),
+            onMissStepIndex = if (obj.has("onMissStepIndex") && !obj.isNull("onMissStepIndex")) {
+                obj.optInt("onMissStepIndex")
+            } else {
+                null
+            }
         )
     }
 }
@@ -82,7 +126,10 @@ data class NativeScript(
     val steps: MutableList<NativeStep> = mutableListOf(),
     var stopCondition: StopCondition = StopCondition(),
     var markerSizeDp: Int = 44,
-    var markerOpacity: Float = 0.85f
+    var markerOpacity: Float = 0.85f,
+    var folder: String = "",
+    var overlayBarX: Int = -1,
+    var overlayBarY: Int = -1
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -94,6 +141,9 @@ data class NativeScript(
         put("stopCondition", stopCondition.toJson())
         put("markerSizeDp", markerSizeDp)
         put("markerOpacity", markerOpacity.toDouble())
+        put("folder", folder)
+        put("overlayBarX", overlayBarX)
+        put("overlayBarY", overlayBarY)
     }
 
     fun toJsonString(): String = toJson().toString()
@@ -116,7 +166,10 @@ data class NativeScript(
                 steps = steps,
                 stopCondition = StopCondition.fromJson(obj.optJSONObject("stopCondition")),
                 markerSizeDp = obj.optInt("markerSizeDp", 44).coerceIn(28, 72),
-                markerOpacity = obj.optDouble("markerOpacity", 0.85).toFloat().coerceIn(0.3f, 1.0f)
+                markerOpacity = obj.optDouble("markerOpacity", 0.85).toFloat().coerceIn(0.3f, 1.0f),
+                folder = obj.optString("folder", ""),
+                overlayBarX = obj.optInt("overlayBarX", -1),
+                overlayBarY = obj.optInt("overlayBarY", -1)
             )
         }
     }

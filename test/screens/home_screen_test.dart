@@ -10,15 +10,30 @@ class _FakeBridge extends PulseTapBridge {
 
   @override
   Future<PermissionStatus> checkPermissions() async =>
-      const PermissionStatus(accessibility: true, overlay: true);
+      const PermissionStatus(
+        accessibility: true,
+        overlay: true,
+        notificationListener: true,
+        exactAlarm: true,
+      );
 
   @override
   Future<ServiceState> getServiceState() async =>
       const ServiceState(accessibilityConnected: true);
+
+  @override
+  Future<void> syncScripts(List<ClickScript> scripts) async {}
+
+  @override
+  Future<void> syncNotificationRules(List<NotificationRule> rules) async {}
+
+  @override
+  Future<void> syncSchedules(List<ScheduledTask> schedules) async {}
 }
 
 void main() {
-  testWidgets('PulseTap renders HomeScreen and switches to pt-BR live', (
+  testWidgets(
+      'PulseTap renders folders, Triggers tab, and switches to pt-BR live', (
     tester,
   ) async {
     final store = InMemoryScriptRepository();
@@ -27,8 +42,16 @@ void main() {
       const ClickScript(
         id: 's1',
         name: 'Daily Check-In',
+        folder: 'Games',
         steps: [ClickStep(id: 't1', x: 100, y: 200)],
         updatedAtMs: 1,
+      ),
+    );
+    await store.saveNotificationRule(
+      const NotificationRule(
+        id: 'r1',
+        name: 'Match Ready',
+        scriptId: 's1',
       ),
     );
 
@@ -42,10 +65,14 @@ void main() {
 
     expect(find.text('PulseTap'), findsOneWidget);
     expect(find.text('Engine Ready'), findsOneWidget);
-    expect(find.text('Single Target'), findsOneWidget);
-    expect(find.text('Multi Target'), findsOneWidget);
     expect(find.text('Daily Check-In'), findsOneWidget);
-    expect(find.text('Saved Scripts (1)'), findsOneWidget);
+    expect(find.text('Games'), findsWidgets);
+
+    // Open Triggers tab and verify Notification rule renders
+    await tester.tap(find.text('Triggers'));
+    await tester.pumpAndSettle();
+    expect(find.text('Triggers & Schedules'), findsOneWidget);
+    expect(find.text('Match Ready'), findsOneWidget);
 
     // Switch to Settings and toggle Português (BR)
     await tester.tap(find.text('Settings'));

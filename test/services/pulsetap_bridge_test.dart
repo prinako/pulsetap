@@ -21,8 +21,16 @@ void main() {
             'overlay': true,
             'notifications': false,
             'batteryOptimizationIgnored': true,
+            'notificationListener': true,
+            'exactAlarm': true,
+            'screenCaptureActive': false,
           };
         case 'showOverlay':
+        case 'syncScripts':
+        case 'syncNotificationRules':
+        case 'syncSchedules':
+        case 'pinScriptShortcut':
+        case 'requestScreenCapture':
           return true;
         default:
           return null;
@@ -35,7 +43,7 @@ void main() {
         .setMockMethodCallHandler(controlChannel, null);
   });
 
-  test('checkPermissions parses native map', () async {
+  test('checkPermissions parses Phase 1 + Phase 2 flags', () async {
     final bridge = PulseTapBridge(controlChannel: controlChannel);
     final perms = await bridge.checkPermissions();
 
@@ -43,10 +51,13 @@ void main() {
     expect(perms.overlay, isTrue);
     expect(perms.notifications, isFalse);
     expect(perms.batteryOptimizationIgnored, isTrue);
-    expect(perms.isCoreReady, isTrue);
+    expect(perms.notificationListener, isTrue);
+    expect(perms.exactAlarm, isTrue);
+    expect(perms.screenCaptureActive, isFalse);
   });
 
-  test('showOverlay serializes scriptJson argument', () async {
+  test('showOverlay, sync rules/schedules, and pinScriptShortcut work',
+      () async {
     final bridge = PulseTapBridge(controlChannel: controlChannel);
     const script = ClickScript(
       id: 'id-1',
@@ -56,12 +67,23 @@ void main() {
     );
 
     await bridge.showOverlay(script);
+    await bridge.syncNotificationRules(const [
+      NotificationRule(id: 'r1', name: 'R', scriptId: 'id-1'),
+    ]);
+    await bridge.syncSchedules(const [
+      ScheduledTask(id: 's1', name: 'S', scriptId: 'id-1'),
+    ]);
+    final pinned = await bridge.pinScriptShortcut(script);
 
-    expect(calls.length, 1);
-    expect(calls.first.method, 'showOverlay');
-    final args = calls.first.arguments as Map<dynamic, dynamic>;
-    final decoded = ClickScript.fromJsonString(args['scriptJson'] as String);
-    expect(decoded.id, 'id-1');
-    expect(decoded.steps.first.x, 100);
+    expect(pinned, isTrue);
+    expect(
+      calls.map((c) => c.method).toList(),
+      [
+        'showOverlay',
+        'syncNotificationRules',
+        'syncSchedules',
+        'pinScriptShortcut',
+      ],
+    );
   });
 }

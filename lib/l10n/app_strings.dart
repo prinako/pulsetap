@@ -8,6 +8,7 @@ class AppStrings {
     required this.localeCode,
     required this.appName,
     required this.navScripts,
+    required this.navTriggers,
     required this.navLogs,
     required this.navAccess,
     required this.navSettings,
@@ -33,10 +34,22 @@ class AppStrings {
     required this.edit,
     required this.duplicate,
     required this.delete,
+    required this.exportJson,
+    required this.importJson,
+    required this.pinShortcut,
+    required this.shortcutPinned,
+    required this.shortcutUnsupported,
+    required this.jsonCopied,
+    required this.importJsonHint,
+    required this.invalidJson,
+    required this.scriptImported,
+    required this.allFolders,
+    required this.folderLabel,
     required this.singleBadge,
     required this.multiBadge,
     required this.tapUnit,
     required this.swipeUnit,
+    required this.visionUnit,
     required this.infinite,
     required this.cyclesUnit,
     required this.enableAccessibilityFirst,
@@ -54,6 +67,9 @@ class AppStrings {
     required this.targetsTitle,
     required this.tap,
     required this.swipe,
+    required this.pinch,
+    required this.colorMatch,
+    required this.imageMatch,
     required this.configureTarget,
     required this.startX,
     required this.startY,
@@ -63,6 +79,18 @@ class AppStrings {
     required this.durationMs,
     required this.randomOffsetPx,
     required this.repeats,
+    required this.targetColorHex,
+    required this.colorTolerance,
+    required this.templatePath,
+    required this.matchThreshold,
+    required this.timeoutMs,
+    required this.onMatchJump,
+    required this.onMissAction,
+    required this.onMissJump,
+    required this.missSkip,
+    required this.missWait,
+    required this.missJump,
+    required this.missStop,
     required this.applyChanges,
     required this.delayShort,
     required this.durShort,
@@ -78,6 +106,14 @@ class AppStrings {
     required this.notificationsSub,
     required this.ignoreBatteryOpt,
     required this.ignoreBatteryOptSub,
+    required this.notificationAccess,
+    required this.notificationAccessSub,
+    required this.exactAlarms,
+    required this.exactAlarmsSub,
+    required this.screenCapture,
+    required this.screenCaptureSub,
+    required this.startCapture,
+    required this.stopCapture,
     required this.requiredBadge,
     required this.recommendedBadge,
     required this.optionalBadge,
@@ -110,11 +146,34 @@ class AppStrings {
     required this.noLogsYet,
     required this.untitledScript,
     required this.copySuffix,
+    required this.automationTitle,
+    required this.notifTriggersTab,
+    required this.schedulesTab,
+    required this.newRule,
+    required this.newSchedule,
+    required this.noRulesYet,
+    required this.noSchedulesYet,
+    required this.createScriptFirst,
+    required this.ruleName,
+    required this.packageFilter,
+    required this.titleContains,
+    required this.textContains,
+    required this.cooldownMs,
+    required this.targetScript,
+    required this.scheduleName,
+    required this.timeLabel,
+    required this.repeatDays,
+    required this.oneShot,
+    required this.everyDay,
+    required this.autoStartRun,
+    required this.cancel,
+    required this.importAction,
   });
 
   final String localeCode;
   final String appName;
   final String navScripts;
+  final String navTriggers;
   final String navLogs;
   final String navAccess;
   final String navSettings;
@@ -140,10 +199,22 @@ class AppStrings {
   final String edit;
   final String duplicate;
   final String delete;
+  final String exportJson;
+  final String importJson;
+  final String pinShortcut;
+  final String shortcutPinned;
+  final String shortcutUnsupported;
+  final String jsonCopied;
+  final String importJsonHint;
+  final String invalidJson;
+  final String scriptImported;
+  final String allFolders;
+  final String folderLabel;
   final String singleBadge;
   final String multiBadge;
   final String tapUnit;
   final String swipeUnit;
+  final String visionUnit;
   final String infinite;
   final String Function(int cycles) cyclesUnit;
   final String enableAccessibilityFirst;
@@ -161,6 +232,9 @@ class AppStrings {
   final String Function(int count) targetsTitle;
   final String tap;
   final String swipe;
+  final String pinch;
+  final String colorMatch;
+  final String imageMatch;
   final String Function(int number) configureTarget;
   final String startX;
   final String startY;
@@ -170,6 +244,18 @@ class AppStrings {
   final String durationMs;
   final String randomOffsetPx;
   final String repeats;
+  final String targetColorHex;
+  final String colorTolerance;
+  final String templatePath;
+  final String matchThreshold;
+  final String timeoutMs;
+  final String onMatchJump;
+  final String onMissAction;
+  final String onMissJump;
+  final String missSkip;
+  final String missWait;
+  final String missJump;
+  final String missStop;
   final String applyChanges;
   final String delayShort;
   final String durShort;
@@ -185,6 +271,14 @@ class AppStrings {
   final String notificationsSub;
   final String ignoreBatteryOpt;
   final String ignoreBatteryOptSub;
+  final String notificationAccess;
+  final String notificationAccessSub;
+  final String exactAlarms;
+  final String exactAlarmsSub;
+  final String screenCapture;
+  final String screenCaptureSub;
+  final String startCapture;
+  final String stopCapture;
   final String requiredBadge;
   final String recommendedBadge;
   final String optionalBadge;
@@ -217,6 +311,28 @@ class AppStrings {
   final String noLogsYet;
   final String untitledScript;
   final String copySuffix;
+  final String automationTitle;
+  final String notifTriggersTab;
+  final String schedulesTab;
+  final String newRule;
+  final String newSchedule;
+  final String noRulesYet;
+  final String noSchedulesYet;
+  final String createScriptFirst;
+  final String ruleName;
+  final String packageFilter;
+  final String titleContains;
+  final String textContains;
+  final String cooldownMs;
+  final String targetScript;
+  final String scheduleName;
+  final String timeLabel;
+  final String repeatDays;
+  final String oneShot;
+  final String everyDay;
+  final String autoStartRun;
+  final String cancel;
+  final String importAction;
 
   static AppStrings resolve(String localeCode, [Locale? systemLocale]) {
     if (localeCode == 'pt_BR') return ptBr;
@@ -229,6 +345,7 @@ class AppStrings {
     localeCode: 'en_US',
     appName: 'PulseTap',
     navScripts: 'Scripts',
+    navTriggers: 'Triggers',
     navLogs: 'Logs',
     navAccess: 'Access',
     navSettings: 'Settings',
@@ -251,17 +368,29 @@ class AppStrings {
         'Pick a quick mode or saved script to launch the floating bar.',
     overlayActive: 'Overlay Active',
     overlayActiveSub:
-        'Use the floating control bar to drag targets or start tapping.',
+        'Use the floating control bar to drag targets or press Volume-Down to stop.',
     runningCycles: (c) => 'Running • $c cycles',
     setup: 'Setup',
     hide: 'Hide',
     edit: 'Edit',
     duplicate: 'Duplicate',
     delete: 'Delete',
+    exportJson: 'Export JSON',
+    importJson: 'Import JSON',
+    pinShortcut: 'Pin to Home Screen',
+    shortcutPinned: 'Home-screen shortcut requested',
+    shortcutUnsupported: 'Launcher does not support pinned shortcuts',
+    jsonCopied: 'Script JSON copied to clipboard',
+    importJsonHint: 'Paste PulseTap script JSON here...',
+    invalidJson: 'Invalid script JSON',
+    scriptImported: 'Script imported',
+    allFolders: 'All',
+    folderLabel: 'Folder / Tag (optional)',
     singleBadge: 'SINGLE',
     multiBadge: 'MULTI',
     tapUnit: 'tap',
     swipeUnit: 'swipe',
+    visionUnit: 'vision',
     infinite: 'Infinite',
     cyclesUnit: (c) => '$c cycles',
     enableAccessibilityFirst: 'Enable the Accessibility Service first.',
@@ -279,6 +408,9 @@ class AppStrings {
     targetsTitle: (c) => 'Targets ($c)',
     tap: 'Tap',
     swipe: 'Swipe',
+    pinch: 'Pinch',
+    colorMatch: 'Color',
+    imageMatch: 'Image',
     configureTarget: (n) => 'Configure Target #$n',
     startX: 'Start X (px)',
     startY: 'Start Y (px)',
@@ -288,6 +420,18 @@ class AppStrings {
     durationMs: 'Duration (ms)',
     randomOffsetPx: 'Random offset (px)',
     repeats: 'Repeats',
+    targetColorHex: 'Target Color (#RRGGBB)',
+    colorTolerance: 'Tolerance (0-255)',
+    templatePath: 'Template PNG path',
+    matchThreshold: 'Confidence (0.3-0.99)',
+    timeoutMs: 'Timeout (ms)',
+    onMatchJump: 'On match jump to # (optional)',
+    onMissAction: 'On miss',
+    onMissJump: 'On miss jump to #',
+    missSkip: 'Skip',
+    missWait: 'Retry',
+    missJump: 'Jump',
+    missStop: 'Stop',
     applyChanges: 'Apply Changes',
     delayShort: 'Delay',
     durShort: 'Dur',
@@ -297,7 +441,7 @@ class AppStrings {
     grantedOfTotal: (g, t) => '$g / $t granted',
     accessibilityService: 'Accessibility Service',
     accessibilityServiceSub:
-        'Allows PulseTap to perform taps, swipes, and render the floating bar.',
+        'Allows PulseTap to perform taps, swipes, pinches, and Volume-Down stop.',
     displayOverApps: 'Display Over Other Apps',
     displayOverAppsSub:
         'Keeps target markers reliable across all Android OEM skins.',
@@ -306,6 +450,16 @@ class AppStrings {
     ignoreBatteryOpt: 'Ignore Battery Optimizations',
     ignoreBatteryOptSub:
         'Prevents Android from pausing long click loops in the background.',
+    notificationAccess: 'Notification Access',
+    notificationAccessSub:
+        'Required for Notification Triggers to detect incoming notifications.',
+    exactAlarms: 'Exact Alarms',
+    exactAlarmsSub: 'Required for Scheduled Runs to fire on time.',
+    screenCapture: 'Screen Capture (Vision)',
+    screenCaptureSub:
+        'Required for Color Match and Image Template Match steps.',
+    startCapture: 'Start',
+    stopCapture: 'Stop',
     requiredBadge: 'REQUIRED',
     recommendedBadge: 'RECOMMENDED',
     optionalBadge: 'OPTIONAL',
@@ -339,12 +493,35 @@ class AppStrings {
     noLogsYet: 'No execution logs recorded yet',
     untitledScript: 'Untitled Script',
     copySuffix: '(Copy)',
+    automationTitle: 'Triggers & Schedules',
+    notifTriggersTab: 'Notifications',
+    schedulesTab: 'Schedules',
+    newRule: 'New Trigger',
+    newSchedule: 'New Schedule',
+    noRulesYet: 'No notification triggers yet',
+    noSchedulesYet: 'No scheduled runs yet',
+    createScriptFirst: 'Create at least one script first.',
+    ruleName: 'Rule Name',
+    packageFilter: 'App package (optional, e.g. com.whatsapp)',
+    titleContains: 'Title contains (optional)',
+    textContains: 'Body contains (optional)',
+    cooldownMs: 'Cooldown (ms)',
+    targetScript: 'Script to launch',
+    scheduleName: 'Schedule Name',
+    timeLabel: 'Time (HH:MM)',
+    repeatDays: 'Repeat Days',
+    oneShot: 'One-shot',
+    everyDay: 'Every day',
+    autoStartRun: 'Auto-start clicking immediately',
+    cancel: 'Cancel',
+    importAction: 'Import',
   );
 
   static final ptBr = AppStrings(
     localeCode: 'pt_BR',
     appName: 'PulseTap',
     navScripts: 'Scripts',
+    navTriggers: 'Gatilhos',
     navLogs: 'Registros',
     navAccess: 'Acesso',
     navSettings: 'Ajustes',
@@ -367,17 +544,29 @@ class AppStrings {
         'Escolha um modo rápido ou script salvo para abrir a barra flutuante.',
     overlayActive: 'Sobreposição Ativa',
     overlayActiveSub:
-        'Use a barra flutuante para arrastar os alvos ou iniciar os toques.',
+        'Arraste os alvos pela barra flutuante ou aperte Volume-Menos para parar.',
     runningCycles: (c) => 'Executando • $c ciclos',
     setup: 'Configurar',
     hide: 'Ocultar',
     edit: 'Editar',
     duplicate: 'Duplicar',
     delete: 'Excluir',
+    exportJson: 'Exportar JSON',
+    importJson: 'Importar JSON',
+    pinShortcut: 'Fixar na Tela Inicial',
+    shortcutPinned: 'Atalho na tela inicial solicitado',
+    shortcutUnsupported: 'O launcher não suporta atalhos fixados',
+    jsonCopied: 'JSON do script copiado',
+    importJsonHint: 'Cole o JSON do script PulseTap aqui...',
+    invalidJson: 'JSON de script inválido',
+    scriptImported: 'Script importado',
+    allFolders: 'Todos',
+    folderLabel: 'Pasta / Tag (opcional)',
     singleBadge: 'ÚNICO',
     multiBadge: 'MULTI',
     tapUnit: 'toque',
     swipeUnit: 'deslize',
+    visionUnit: 'visão',
     infinite: 'Infinito',
     cyclesUnit: (c) => '$c ciclos',
     enableAccessibilityFirst: 'Ative o Serviço de Acessibilidade primeiro.',
@@ -395,6 +584,9 @@ class AppStrings {
     targetsTitle: (c) => 'Alvos ($c)',
     tap: 'Toque',
     swipe: 'Deslize',
+    pinch: 'Pinça',
+    colorMatch: 'Cor',
+    imageMatch: 'Imagem',
     configureTarget: (n) => 'Configurar Alvo #$n',
     startX: 'X Inicial (px)',
     startY: 'Y Inicial (px)',
@@ -404,6 +596,18 @@ class AppStrings {
     durationMs: 'Duração (ms)',
     randomOffsetPx: 'Desvio aleatório (px)',
     repeats: 'Repetições',
+    targetColorHex: 'Cor Alvo (#RRGGBB)',
+    colorTolerance: 'Tolerância (0-255)',
+    templatePath: 'Caminho PNG do modelo',
+    matchThreshold: 'Confiança (0.3-0.99)',
+    timeoutMs: 'Tempo limite (ms)',
+    onMatchJump: 'Se achar, pular para # (opcional)',
+    onMissAction: 'Se não achar',
+    onMissJump: 'Pular para # se falhar',
+    missSkip: 'Pular',
+    missWait: 'Repetir',
+    missJump: 'Ir p/ #',
+    missStop: 'Parar',
     applyChanges: 'Aplicar Alterações',
     delayShort: 'Atraso',
     durShort: 'Dur',
@@ -413,7 +617,7 @@ class AppStrings {
     grantedOfTotal: (g, t) => '$g / $t concedidas',
     accessibilityService: 'Serviço de Acessibilidade',
     accessibilityServiceSub:
-        'Permite que o PulseTap execute toques, deslizes e a barra flutuante.',
+        'Permite toques, deslizes, pinças e parada por Volume-Menos.',
     displayOverApps: 'Sobrepor a Outros Apps',
     displayOverAppsSub:
         'Mantém os marcadores estáveis em todas as interfaces Android.',
@@ -422,6 +626,16 @@ class AppStrings {
     ignoreBatteryOpt: 'Ignorar Otimização de Bateria',
     ignoreBatteryOptSub:
         'Evita que o Android pause loops longos em segundo plano.',
+    notificationAccess: 'Acesso a Notificações',
+    notificationAccessSub:
+        'Necessário para os Gatilhos de Notificação detectarem alertas.',
+    exactAlarms: 'Alarmes Exatos',
+    exactAlarmsSub: 'Necessário para Agendamentos dispararem na hora certa.',
+    screenCapture: 'Captura de Tela (Visão)',
+    screenCaptureSub:
+        'Necessária para passos de detecção de Cor e Imagem.',
+    startCapture: 'Iniciar',
+    stopCapture: 'Parar',
     requiredBadge: 'OBRIGATÓRIO',
     recommendedBadge: 'RECOMENDADO',
     optionalBadge: 'OPCIONAL',
@@ -455,6 +669,28 @@ class AppStrings {
     noLogsYet: 'Nenhum registro gravado ainda',
     untitledScript: 'Script sem nome',
     copySuffix: '(Cópia)',
+    automationTitle: 'Gatilhos e Agendamentos',
+    notifTriggersTab: 'Notificações',
+    schedulesTab: 'Agendamentos',
+    newRule: 'Novo Gatilho',
+    newSchedule: 'Novo Agendamento',
+    noRulesYet: 'Nenhum gatilho de notificação ainda',
+    noSchedulesYet: 'Nenhum agendamento ainda',
+    createScriptFirst: 'Crie pelo menos um script primeiro.',
+    ruleName: 'Nome do Gatilho',
+    packageFilter: 'Pacote do app (opcional, ex: com.whatsapp)',
+    titleContains: 'Título contém (opcional)',
+    textContains: 'Texto contém (opcional)',
+    cooldownMs: 'Intervalo mínimo (ms)',
+    targetScript: 'Script a executar',
+    scheduleName: 'Nome do Agendamento',
+    timeLabel: 'Horário (HH:MM)',
+    repeatDays: 'Dias de Repetição',
+    oneShot: 'Uma vez',
+    everyDay: 'Todos os dias',
+    autoStartRun: 'Iniciar cliques automaticamente',
+    cancel: 'Cancelar',
+    importAction: 'Importar',
   );
 }
 

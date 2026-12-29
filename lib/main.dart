@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'data/script_repository.dart';
 import 'l10n/app_strings.dart';
 import 'models/click_script.dart';
+import 'screens/automation_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/logs_screen.dart';
 import 'screens/permissions_screen.dart';
@@ -105,7 +106,11 @@ class _AppShellState extends State<AppShell> {
         store: widget.store,
         bridge: widget.bridge,
         settings: widget.settings,
-        onOpenPermissions: () => _openTab(2),
+        onOpenPermissions: () => _openTab(3),
+      ),
+      AutomationScreen(
+        store: widget.store,
+        bridge: widget.bridge,
       ),
       LogsScreen(store: widget.store),
       PermissionsScreen(bridge: widget.bridge),
@@ -131,6 +136,11 @@ class _AppShellState extends State<AppShell> {
               icon: const Icon(Icons.bolt_outlined),
               selectedIcon: const Icon(Icons.bolt_rounded),
               label: s.navScripts,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.auto_awesome_outlined),
+              selectedIcon: const Icon(Icons.auto_awesome_rounded),
+              label: s.navTriggers,
             ),
             NavigationDestination(
               icon: const Icon(Icons.receipt_long_outlined),

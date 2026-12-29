@@ -35,6 +35,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   StreamSubscription<BridgeEvent>? _eventSub;
 
   List<ClickScript> _scripts = const [];
+  String _selectedFolder = '';
   PermissionStatus _permissions = const PermissionStatus();
   ServiceState _serviceState = const ServiceState();
   bool _loading = true;
@@ -71,6 +72,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           } else if (event is ScriptUpdatedBridgeEvent) {
             await widget.store.saveScript(event.script);
             final updated = await widget.store.loadScripts();
+            await widget.bridge.syncScripts(updated);
             if (mounted) setState(() => _scripts = updated);
           } else if (event is ExecutionLogBridgeEvent) {
             await widget.store.insertLog(event.entry);
@@ -89,9 +91,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       widget.bridge.checkPermissions(),
       widget.bridge.getServiceState(),
     ]);
+    final scripts = results[0] as List<ClickScript>;
+    await widget.bridge.syncScripts(scripts);
     if (!mounted) return;
     setState(() {
-      _scripts = results[0] as List<ClickScript>;
+      _scripts = scripts;
       _permissions = results[1] as PermissionStatus;
       _serviceState = results[2] as ServiceState;
       _loading = false;
@@ -106,6 +110,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _permissions = perms;
       _serviceState = state;
     });
+  }
+
+  Future<void> _saveAndSync(ClickScript script) async {
+    await widget.store.saveScript(script);
+    final updated = await widget.store.loadScripts();
+    await widget.bridge.syncScripts(updated);
+    if (mounted) setState(() => _scripts = updated);
   }
 
   Future<void> _launchQuickMode(ScriptMode mode) async {
@@ -130,9 +141,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       markerOpacity: widget.settings.markerOpacity,
       updatedAtMs: now,
     );
-    await widget.store.saveScript(script);
-    final updated = await widget.store.loadScripts();
-    if (mounted) setState(() => _scripts = updated);
+    await _saveAndSync(script);
     await _launchScript(script);
   }
 
@@ -148,6 +157,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       );
       widget.onOpenPermissions();
       return;
+    }
+
+    if (script.requiresVision && !perms.screenCaptureActive) {
+      await widget.bridge.requestScreenCapture();
     }
 
     try {
@@ -177,6 +190,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           id: _uuid.v4(),
           name: '${s.newScript} ${_scripts.length + 1}',
           mode: ScriptMode.multi,
+          folder: _selectedFolder,
           steps: [
             ClickStep(
               id: _uuid.v4(),
@@ -202,9 +216,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
     );
     if (saved != null) {
-      await widget.store.saveScript(saved);
-      final updated = await widget.store.loadScripts();
-      if (mounted) setState(() => _scripts = updated);
+      await _saveAndSync(saved);
     }
   }
 
@@ -216,15 +228,85 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       steps: script.steps.map((st) => st.copyWith(id: _uuid.v4())).toList(),
       updatedAtMs: DateTime.now().millisecondsSinceEpoch,
     );
-    await widget.store.saveScript(copy);
-    final updated = await widget.store.loadScripts();
-    if (mounted) setState(() => _scripts = updated);
+    await _saveAndSync(copy);
   }
 
   Future<void> _deleteScript(ClickScript script) async {
     await widget.store.deleteScript(script.id);
     final updated = await widget.store.loadScripts();
+    await widget.bridge.syncScripts(updated);
     if (mounted) setState(() => _scripts = updated);
+  }
+
+  Future<void> _exportJson(ClickScript script) async {
+    final s = AppStringsScope.of(context);
+    await Clipboard.setData(ClipboardData(text: script.toPrettyJsonString()));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(s.jsonCopied)),
+    );
+  }
+
+  Future<void> _pinShortcut(ClickScript script) async {
+    final s = AppStringsScope.of(context);
+    await widget.bridge.syncScripts(_scripts);
+    final ok = await widget.bridge.pinScriptShortcut(script);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(ok ? s.shortcutPinned : s.shortcutUnsupported)),
+    );
+  }
+
+  Future<void> _openImportDialog() async {
+    final s = AppStringsScope.of(context);
+    final ctrl = TextEditingController();
+    try {
+      final raw = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(s.importJson),
+          content: TextField(
+            controller: ctrl,
+            maxLines: 8,
+            decoration: InputDecoration(hintText: s.importJsonHint),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(s.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, ctrl.text),
+              child: Text(s.importAction),
+            ),
+          ],
+        ),
+      );
+      if (raw == null || raw.trim().isEmpty) return;
+
+      try {
+        final parsed = ClickScript.fromJsonString(raw.trim());
+        final imported = parsed.copyWith(
+          id: _uuid.v4(),
+          steps: parsed.steps.isEmpty
+              ? [ClickStep(id: _uuid.v4())]
+              : parsed.steps.map((st) => st.copyWith(id: _uuid.v4())).toList(),
+          updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+        );
+        await _saveAndSync(imported);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(s.scriptImported)),
+        );
+      } catch (_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(s.invalidJson)),
+        );
+      }
+    } finally {
+      ctrl.dispose();
+    }
   }
 
   @override
@@ -232,6 +314,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final s = AppStringsScope.of(context);
     final ready =
         _permissions.isCoreReady || _serviceState.accessibilityConnected;
+
+    final folders = _scripts
+        .map((sc) => sc.folder)
+        .where((f) => f.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+
+    final visibleScripts = _selectedFolder.isEmpty
+        ? _scripts
+        : _scripts.where((sc) => sc.folder == _selectedFolder).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -242,6 +335,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             Text(s.appName),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: s.importJson,
+            icon: const Icon(Icons.file_download_outlined),
+            onPressed: _openImportDialog,
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openEditor(),
@@ -299,12 +399,41 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  _SectionLabel(s.savedScriptsTitle(_scripts.length)),
+                  _SectionLabel(s.savedScriptsTitle(visibleScripts.length)),
+                  if (folders.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              label: Text(s.allFolders),
+                              selected: _selectedFolder.isEmpty,
+                              onSelected: (_) =>
+                                  setState(() => _selectedFolder = ''),
+                            ),
+                          ),
+                          for (final folder in folders)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: Text(folder),
+                                selected: _selectedFolder == folder,
+                                onSelected: (_) =>
+                                    setState(() => _selectedFolder = folder),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 10),
-                  if (_scripts.isEmpty)
+                  if (visibleScripts.isEmpty)
                     _EmptyScriptsCard(onCreate: () => _openEditor())
                   else
-                    ..._scripts.map((sc) => _buildScriptCard(sc, s)),
+                    ...visibleScripts.map((sc) => _buildScriptCard(sc, s)),
                 ],
               ),
             ),
@@ -313,8 +442,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Widget _buildScriptCard(ClickScript script, AppStrings s) {
     final tapCount = script.steps.where((st) => st.type == StepType.tap).length;
-    final swipeCount =
-        script.steps.where((st) => st.type == StepType.swipe).length;
+    final swipeCount = script.steps
+        .where((st) => st.type == StepType.swipe || st.type == StepType.pinch)
+        .length;
+    final visionCount = script.steps.where((st) => st.requiresVision).length;
     final isSingle = script.mode == ScriptMode.single;
 
     return Padding(
@@ -376,6 +507,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                 ? AppColors.primary
                                 : AppColors.accent,
                           ),
+                          if (script.folder.isNotEmpty) ...[
+                            const SizedBox(width: 6),
+                            _MiniChip(
+                              label: script.folder,
+                              color: AppColors.success,
+                            ),
+                          ],
                         ],
                       ),
                       const SizedBox(height: 6),
@@ -383,14 +521,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         spacing: 8,
                         runSpacing: 4,
                         children: [
-                          _StatLabel(
-                            Icons.touch_app_outlined,
-                            '$tapCount ${s.tapUnit}',
-                          ),
+                          if (tapCount > 0)
+                            _StatLabel(
+                              Icons.touch_app_outlined,
+                              '$tapCount ${s.tapUnit}',
+                            ),
                           if (swipeCount > 0)
                             _StatLabel(
                               Icons.swipe_outlined,
                               '$swipeCount ${s.swipeUnit}',
+                            ),
+                          if (visionCount > 0)
+                            _StatLabel(
+                              Icons.center_focus_strong_outlined,
+                              '$visionCount ${s.visionUnit}',
                             ),
                           _StatLabel(
                             Icons.loop_rounded,
@@ -414,6 +558,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       case 'duplicate':
                         _duplicateScript(script);
                         break;
+                      case 'export':
+                        _exportJson(script);
+                        break;
+                      case 'pin':
+                        _pinShortcut(script);
+                        break;
                       case 'delete':
                         _deleteScript(script);
                         break;
@@ -422,6 +572,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   itemBuilder: (_) => [
                     PopupMenuItem(value: 'edit', child: Text(s.edit)),
                     PopupMenuItem(value: 'duplicate', child: Text(s.duplicate)),
+                    PopupMenuItem(value: 'export', child: Text(s.exportJson)),
+                    PopupMenuItem(value: 'pin', child: Text(s.pinShortcut)),
                     PopupMenuItem(value: 'delete', child: Text(s.delete)),
                   ],
                 ),

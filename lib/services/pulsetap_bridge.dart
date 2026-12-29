@@ -75,8 +75,8 @@ class PulseTapBridge {
 
   Future<PermissionStatus> checkPermissions() async {
     try {
-      final result =
-          await _controlChannel.invokeMethod<Map<dynamic, dynamic>>('checkPermissions');
+      final result = await _controlChannel
+          .invokeMethod<Map<dynamic, dynamic>>('checkPermissions');
       return PermissionStatus.fromMap(result);
     } on PlatformException {
       return const PermissionStatus();
@@ -85,20 +85,101 @@ class PulseTapBridge {
     }
   }
 
-  Future<void> openAccessibilitySettings() async {
-    await _invokeVoid('openAccessibilitySettings');
+  Future<void> openAccessibilitySettings() =>
+      _invokeVoid('openAccessibilitySettings');
+
+  Future<void> openOverlaySettings() => _invokeVoid('openOverlaySettings');
+
+  Future<void> openNotificationListenerSettings() =>
+      _invokeVoid('openNotificationListenerSettings');
+
+  Future<void> openExactAlarmSettings() =>
+      _invokeVoid('openExactAlarmSettings');
+
+  Future<void> requestNotificationPermission() =>
+      _invokeVoid('requestNotificationPermission');
+
+  Future<void> requestIgnoreBatteryOptimization() =>
+      _invokeVoid('requestIgnoreBatteryOptimization');
+
+  Future<bool> requestScreenCapture() async {
+    try {
+      return await _controlChannel.invokeMethod<bool>('requestScreenCapture') ??
+          false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
   }
 
-  Future<void> openOverlaySettings() async {
-    await _invokeVoid('openOverlaySettings');
+  Future<void> stopScreenCapture() => _invokeVoid('stopScreenCapture');
+
+  Future<bool> captureTemplateRegion({
+    required int x,
+    required int y,
+    required int w,
+    required int h,
+    required String outPath,
+  }) async {
+    try {
+      return await _controlChannel.invokeMethod<bool>('captureTemplateRegion', {
+            'x': x,
+            'y': y,
+            'w': w,
+            'h': h,
+            'outPath': outPath,
+          }) ??
+          false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
   }
 
-  Future<void> requestNotificationPermission() async {
-    await _invokeVoid('requestNotificationPermission');
+  Future<void> syncScripts(List<ClickScript> scripts) async {
+    try {
+      await _controlChannel.invokeMethod<bool>('syncScripts', {
+        'scriptsJson': jsonEncode(scripts.map((s) => s.toJson()).toList()),
+      });
+    } on MissingPluginException {
+      // Safe no-op in tests
+    }
   }
 
-  Future<void> requestIgnoreBatteryOptimization() async {
-    await _invokeVoid('requestIgnoreBatteryOptimization');
+  Future<void> syncNotificationRules(List<NotificationRule> rules) async {
+    try {
+      await _controlChannel.invokeMethod<bool>('syncNotificationRules', {
+        'rulesJson': jsonEncode(rules.map((r) => r.toJson()).toList()),
+      });
+    } on MissingPluginException {
+      // Safe no-op in tests
+    }
+  }
+
+  Future<void> syncSchedules(List<ScheduledTask> schedules) async {
+    try {
+      await _controlChannel.invokeMethod<bool>('syncSchedules', {
+        'schedulesJson': jsonEncode(schedules.map((s) => s.toJson()).toList()),
+      });
+    } on MissingPluginException {
+      // Safe no-op in tests
+    }
+  }
+
+  Future<bool> pinScriptShortcut(ClickScript script) async {
+    try {
+      return await _controlChannel.invokeMethod<bool>('pinScriptShortcut', {
+            'scriptId': script.id,
+            'label': script.name,
+          }) ??
+          false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
   }
 
   Future<void> showOverlay(ClickScript script) async {
@@ -107,21 +188,13 @@ class PulseTapBridge {
     });
   }
 
-  Future<void> hideOverlay() async {
-    await _invokeVoid('hideOverlay');
-  }
+  Future<void> hideOverlay() => _invokeVoid('hideOverlay');
 
-  Future<void> startExecution() async {
-    await _invokeVoid('startExecution');
-  }
+  Future<void> startExecution() => _invokeVoid('startExecution');
 
-  Future<void> pauseExecution() async {
-    await _invokeVoid('pauseExecution');
-  }
+  Future<void> pauseExecution() => _invokeVoid('pauseExecution');
 
-  Future<void> stopExecution() async {
-    await _invokeVoid('stopExecution');
-  }
+  Future<void> stopExecution() => _invokeVoid('stopExecution');
 
   Future<ClickScript?> getCurrentScript() async {
     try {

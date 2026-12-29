@@ -21,6 +21,13 @@ import android.widget.Toast
 import com.pulsetap.app.models.NativeScript
 import com.pulsetap.app.models.NativeStep
 
+private data class MarkerEntry(
+    val stepIndex: Int,
+    val view: TextView,
+    val params: WindowManager.LayoutParams,
+    val baseFillColor: Int
+)
+
 class OverlayController(
     private val context: Context,
     private val onToggleRun: () -> Unit,
@@ -31,16 +38,20 @@ class OverlayController(
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    private var controlBarView: View? = null
+    private var controlBarView: LinearLayout? = null
     private var controlBarParams: WindowManager.LayoutParams? = null
     private var playPauseButton: TextView? = null
+    private var collapsibleButtons = mutableListOf<View>()
+    private var collapseToggleButton: TextView? = null
     private var swipeLineView: SwipeLineOverlayView? = null
 
-    private val markerViews = mutableListOf<Pair<View, WindowManager.LayoutParams>>()
+    private val markerEntries = mutableListOf<MarkerEntry>()
 
     private var currentScript: NativeScript? = null
     private var targetsVisible: Boolean = true
     private var isRunning: Boolean = false
+    private var isCollapsed: Boolean = false
+    private var highlightedStepIndex: Int = -1
 
     val isShowing: Boolean
         get() = controlBarView != null
@@ -51,9 +62,11 @@ class OverlayController(
             currentScript = script
             targetsVisible = true
             isRunning = false
+            isCollapsed = false
+            highlightedStepIndex = -1
             syncSwipeLineOverlay(script.steps)
             renderAllMarkers()
-            addControlBar()
+            addControlBar(script)
         }
     }
 
@@ -74,10 +87,37 @@ class OverlayController(
                 if (isRunning) Color.parseColor("#FFAB40") else Color.parseColor("#69F0AE")
             )
             updateMarkerTouchability(passThrough = isRunning)
+            if (!isRunning) {
+                applyActiveStepHighlight(-1)
+            }
+        }
+    }
+
+    fun setActiveStep(stepIndex: Int) {
+        mainHandler.post {
+            if (stepIndex == highlightedStepIndex) return@post
+            applyActiveStepHighlight(stepIndex)
         }
     }
 
     fun getScript(): NativeScript? = currentScript
+
+    private fun applyActiveStepHighlight(newIndex: Int) {
+        val prev = highlightedStepIndex
+        highlightedStepIndex = newIndex
+        for (entry in markerEntries) {
+            if (entry.stepIndex == prev || entry.stepIndex == newIndex) {
+                val active = entry.stepIndex == newIndex && isRunning
+                val strokeColor = if (active) Color.parseColor("#34D399") else Color.WHITE
+                val strokeWidth = if (active) dp(3) else dp(2)
+                entry.view.background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(entry.baseFillColor)
+                    setStroke(strokeWidth, strokeColor)
+                }
+            }
+        }
+    }
 
     private fun overlayWindowType(): Int {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
@@ -95,8 +135,10 @@ class OverlayController(
     ).toInt()
 
     private fun syncSwipeLineOverlay(steps: List<NativeStep>) {
-        val hasSwipe = steps.any { it.type == NativeStep.TYPE_SWIPE }
-        if (!hasSwipe) {
+        val hasLineSteps = steps.any {
+            it.type == NativeStep.TYPE_SWIPE || it.type == NativeStep.TYPE_PINCH
+        }
+        if (!hasLineSteps) {
             swipeLineView?.let {
                 try {
                     windowManager.removeView(it)
@@ -128,7 +170,8 @@ class OverlayController(
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    private fun addControlBar() {
+    private fun addControlBar(script: NativeScript) {
+        collapsibleButtons.clear()
         val bar = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -150,28 +193,35 @@ class OverlayController(
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = dp(16)
-            y = dp(200)
+            x = if (script.overlayBarX >= 0) script.overlayBarX else dp(16)
+            y = if (script.overlayBarY >= 0) script.overlayBarY else dp(200)
         }
 
         val handle = makeControlButton("≡", "#94A3B8") {}
-        handle.setOnTouchListener(makeDragListener(bar, params))
+        handle.setOnTouchListener(makeBarDragListener(bar, params))
         bar.addView(handle)
 
         val playBtn = makeControlButton("▶", "#69F0AE") { onToggleRun() }
         playPauseButton = playBtn
         bar.addView(playBtn)
 
-        bar.addView(makeControlButton("+", "#60A5FA") { addNewStep(NativeStep.TYPE_TAP) })
-        bar.addView(makeControlButton("↗", "#C084FC") { addNewStep(NativeStep.TYPE_SWIPE) })
-        bar.addView(makeControlButton("👁", "#E2E8F0") { toggleTargetsVisibility() })
-        bar.addView(makeControlButton("✓", "#34D399") {
+        val addTap = makeControlButton("+", "#60A5FA") { addNewStep(NativeStep.TYPE_TAP) }
+        val addSwipe = makeControlButton("↗", "#C084FC") { addNewStep(NativeStep.TYPE_SWIPE) }
+        val visBtn = makeControlButton("👁", "#E2E8F0") { toggleTargetsVisibility() }
+        val saveBtn = makeControlButton("✓", "#34D399") {
             currentScript?.let {
                 onSaveScript(it)
                 Toast.makeText(context, "Script saved", Toast.LENGTH_SHORT).show()
             }
-        })
-        bar.addView(makeControlButton("✕", "#F87171") { onCloseOverlay() })
+        }
+        val closeBtn = makeControlButton("✕", "#F87171") { onCloseOverlay() }
+
+        collapsibleButtons.addAll(listOf(addTap, addSwipe, visBtn, saveBtn, closeBtn))
+        collapsibleButtons.forEach { bar.addView(it) }
+
+        val collapseBtn = makeControlButton("−", "#38BDF8") { toggleCollapsed() }
+        collapseToggleButton = collapseBtn
+        bar.addView(collapseBtn)
 
         try {
             windowManager.addView(bar, params)
@@ -180,6 +230,13 @@ class OverlayController(
         } catch (_: Exception) {
             controlBarView = null
         }
+    }
+
+    private fun toggleCollapsed() {
+        isCollapsed = !isCollapsed
+        val vis = if (isCollapsed) View.GONE else View.VISIBLE
+        collapsibleButtons.forEach { it.visibility = vis }
+        collapseToggleButton?.text = if (isCollapsed) "⤢" else "−"
     }
 
     private fun makeControlButton(label: String, hexColor: String, onClick: () -> Unit): TextView {
@@ -202,7 +259,7 @@ class OverlayController(
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    private fun makeDragListener(
+    private fun makeBarDragListener(
         targetView: View,
         params: WindowManager.LayoutParams
     ): View.OnTouchListener {
@@ -210,6 +267,7 @@ class OverlayController(
         var initialY = 0
         var touchX = 0f
         var touchY = 0f
+        var moved = false
         return View.OnTouchListener { _, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
@@ -217,14 +275,28 @@ class OverlayController(
                     initialY = params.y
                     touchX = event.rawX
                     touchY = event.rawY
+                    moved = false
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    params.x = initialX + (event.rawX - touchX).toInt()
-                    params.y = initialY + (event.rawY - touchY).toInt()
+                    val dx = event.rawX - touchX
+                    val dy = event.rawY - touchY
+                    if (dx * dx + dy * dy > 16f) moved = true
+                    params.x = (initialX + dx.toInt()).coerceAtLeast(0)
+                    params.y = (initialY + dy.toInt()).coerceAtLeast(0)
                     try {
                         windowManager.updateViewLayout(targetView, params)
                     } catch (_: Exception) {
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (moved) {
+                        currentScript?.let {
+                            it.overlayBarX = params.x
+                            it.overlayBarY = params.y
+                            onScriptMutated(it)
+                        }
                     }
                     true
                 }
@@ -269,7 +341,7 @@ class OverlayController(
     private fun toggleTargetsVisibility() {
         targetsVisible = !targetsVisible
         val vis = if (targetsVisible) View.VISIBLE else View.GONE
-        markerViews.forEach { (view, _) -> view.visibility = vis }
+        markerEntries.forEach { it.view.visibility = vis }
         swipeLineView?.visibility = vis
     }
 
@@ -277,22 +349,31 @@ class OverlayController(
         clearMarkers()
         val script = currentScript ?: return
         val sizePx = dp(script.markerSizeDp)
-        val half = sizePx / 2
 
         script.steps.forEachIndexed { index, step ->
             val number = index + 1
-            val isSwipe = step.type == NativeStep.TYPE_SWIPE
+            val isDualPoint =
+                step.type == NativeStep.TYPE_SWIPE || step.type == NativeStep.TYPE_PINCH
+            val fillHex = when (step.type) {
+                NativeStep.TYPE_SWIPE -> "#CC7C3AED"
+                NativeStep.TYPE_PINCH -> "#CC0891B2"
+                NativeStep.TYPE_COLOR_MATCH -> "#CCD97706"
+                NativeStep.TYPE_IMAGE_MATCH -> "#CC059669"
+                else -> "#CC2563EB"
+            }
+
             addMarkerBadge(
+                stepIndex = index,
                 label = number.toString(),
                 centerX = step.x,
                 centerY = step.y,
                 sizePx = sizePx,
                 opacity = script.markerOpacity,
-                fillHex = if (isSwipe) "#CC7C3AED" else "#CC2563EB",
+                fillColor = Color.parseColor(fillHex),
                 onMoved = { newX, newY ->
                     step.x = newX
                     step.y = newY
-                    if (isSwipe) swipeLineView?.redraw()
+                    if (isDualPoint) swipeLineView?.redraw()
                 },
                 onMoveFinished = { onScriptMutated(script) },
                 onLongPress = {
@@ -304,14 +385,15 @@ class OverlayController(
                 }
             )
 
-            if (isSwipe) {
+            if (isDualPoint) {
                 addMarkerBadge(
-                    label = "${number}E",
+                    stepIndex = index,
+                    label = if (step.type == NativeStep.TYPE_PINCH) "${number}P" else "${number}E",
                     centerX = step.endX,
                     centerY = step.endY,
                     sizePx = (sizePx * 0.85f).toInt().coerceAtLeast(dp(28)),
                     opacity = script.markerOpacity,
-                    fillHex = "#CCDB2777",
+                    fillColor = Color.parseColor("#CCDB2777"),
                     onMoved = { newX, newY ->
                         step.endX = newX
                         step.endY = newY
@@ -325,25 +407,23 @@ class OverlayController(
 
         syncSwipeLineOverlay(script.steps)
         if (!targetsVisible) {
-            markerViews.forEach { (v, _) -> v.visibility = View.GONE }
+            markerEntries.forEach { it.view.visibility = View.GONE }
             swipeLineView?.visibility = View.GONE
         }
         if (isRunning) {
             updateMarkerTouchability(passThrough = true)
         }
-        // Suppress unused warning on half if needed
-        @Suppress("UNUSED_VARIABLE")
-        val unusedHalf = half
     }
 
     @SuppressLint("ClickableViewAccessibility")
     private fun addMarkerBadge(
+        stepIndex: Int,
         label: String,
         centerX: Float,
         centerY: Float,
         sizePx: Int,
         opacity: Float,
-        fillHex: String,
+        fillColor: Int,
         onMoved: (Float, Float) -> Unit,
         onMoveFinished: () -> Unit,
         onLongPress: () -> Unit
@@ -357,7 +437,7 @@ class OverlayController(
             alpha = opacity
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.parseColor(fillHex))
+                setColor(fillColor)
                 setStroke(dp(2), Color.WHITE)
             }
         }
@@ -424,33 +504,34 @@ class OverlayController(
 
         try {
             windowManager.addView(view, params)
-            markerViews.add(view to params)
+            markerEntries.add(MarkerEntry(stepIndex, view, params, fillColor))
         } catch (_: Exception) {
         }
     }
 
     private fun updateMarkerTouchability(passThrough: Boolean) {
-        markerViews.forEach { (view, params) ->
-            params.flags = if (passThrough) {
-                params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        markerEntries.forEach { entry ->
+            entry.params.flags = if (passThrough) {
+                entry.params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
             } else {
-                params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+                entry.params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
             }
             try {
-                windowManager.updateViewLayout(view, params)
+                windowManager.updateViewLayout(entry.view, entry.params)
             } catch (_: Exception) {
             }
         }
     }
 
     private fun clearMarkers() {
-        markerViews.forEach { (view, _) ->
+        markerEntries.forEach { entry ->
             try {
-                windowManager.removeView(view)
+                windowManager.removeView(entry.view)
             } catch (_: Exception) {
             }
         }
-        markerViews.clear()
+        markerEntries.clear()
+        highlightedStepIndex = -1
     }
 
     private fun hideInternal() {
@@ -471,6 +552,8 @@ class OverlayController(
         controlBarView = null
         controlBarParams = null
         playPauseButton = null
+        collapseToggleButton = null
+        collapsibleButtons.clear()
     }
 }
 
@@ -483,7 +566,9 @@ private class SwipeLineOverlayView(context: Context) : View(context) {
     }
 
     fun updateSteps(newSteps: List<NativeStep>) {
-        steps = newSteps.filter { it.type == NativeStep.TYPE_SWIPE }
+        steps = newSteps.filter {
+            it.type == NativeStep.TYPE_SWIPE || it.type == NativeStep.TYPE_PINCH
+        }
         invalidate()
     }
 

@@ -2,6 +2,7 @@ package com.pulsetap.app.service
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import com.pulsetap.app.models.NativeScript
 import com.pulsetap.app.overlay.OverlayController
@@ -23,6 +24,7 @@ class PulseTapAccessibilityService : AccessibilityService() {
         gestureRunner = GestureRunner(
             onStateChanged = { running, paused, cycles, stepIdx ->
                 overlayController.setRunningState(running, paused)
+                overlayController.setActiveStep(stepIdx)
                 emitState(running, paused, cycles, stepIdx)
             },
             onLog = { level, message ->
@@ -50,11 +52,33 @@ class PulseTapAccessibilityService : AccessibilityService() {
             }
         )
 
-        emitState(false, false, 0, -1)
+        emitState(false, false, 0, -1, force = true)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // Phase 1 focuses on explicit gesture dispatch; Phase 2 can inspect window events.
+        // Gesture-focused service; notification triggers run via NotificationListenerService.
+    }
+
+    override fun onKeyEvent(event: KeyEvent?): Boolean {
+        if (event != null &&
+            event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN &&
+            event.action == KeyEvent.ACTION_DOWN &&
+            ::gestureRunner.isInitialized &&
+            gestureRunner.isRunning
+        ) {
+            stopExecution()
+            ServiceEventBus.emit(
+                "execution_log",
+                JSONObject().apply {
+                    put("level", "warn")
+                    put("message", "Emergency stop triggered via Volume-Down key.")
+                    put("scriptId", overlayController.getScript()?.id ?: "")
+                    put("scriptName", overlayController.getScript()?.name ?: "")
+                }
+            )
+            return true
+        }
+        return super.onKeyEvent(event)
     }
 
     override fun onInterrupt() {
@@ -74,13 +98,13 @@ class PulseTapAccessibilityService : AccessibilityService() {
     fun showOverlay(script: NativeScript) {
         gestureRunner.stop(emitLog = false)
         overlayController.show(script)
-        emitState(false, false, 0, -1)
+        emitState(false, false, 0, -1, force = true)
     }
 
     fun hideOverlay() {
         gestureRunner.stop()
         overlayController.hide()
-        emitState(false, false, gestureRunner.completedCycles, -1)
+        emitState(false, false, gestureRunner.completedCycles, -1, force = true)
     }
 
     fun startExecution() {
