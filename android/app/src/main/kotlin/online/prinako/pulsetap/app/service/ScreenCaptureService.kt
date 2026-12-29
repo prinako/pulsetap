@@ -1,5 +1,6 @@
 package online.prinako.pulsetap.app.service
 
+import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -15,7 +16,9 @@ import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import androidx.core.app.NotificationCompat
 import online.prinako.pulsetap.app.R
 import java.io.File
@@ -24,6 +27,7 @@ import java.io.FileOutputStream
 class ScreenCaptureService : Service() {
 
     private var mediaProjection: MediaProjection? = null
+    private var projectionCallback: MediaProjection.Callback? = null
     private var virtualDisplay: VirtualDisplay? = null
     private var imageReader: ImageReader? = null
     private val frameLock = Any()
@@ -32,11 +36,14 @@ class ScreenCaptureService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
+            teardownProjection()
+            instance = null
             stopSelf()
             return START_NOT_STICKY
         }
 
-        val resultCode = intent?.getIntExtra(EXTRA_RESULT_CODE, -1) ?: -1
+        val resultCode = intent?.getIntExtra(EXTRA_RESULT_CODE, Activity.RESULT_CANCELED)
+            ?: Activity.RESULT_CANCELED
         val resultData: Intent? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent?.getParcelableExtra(EXTRA_RESULT_DATA, Intent::class.java)
         } else {
@@ -44,7 +51,7 @@ class ScreenCaptureService : Service() {
             intent?.getParcelableExtra(EXTRA_RESULT_DATA)
         }
 
-        if (resultCode == -1 || resultData == null) {
+        if (resultCode != Activity.RESULT_OK || resultData == null) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -94,6 +101,15 @@ class ScreenCaptureService : Service() {
         teardownProjection()
         val mgr = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         val projection = mgr.getMediaProjection(resultCode, data) ?: return
+
+        val callback = object : MediaProjection.Callback() {
+            override fun onStop() {
+                teardownProjection()
+                stopSelf()
+            }
+        }
+        projection.registerCallback(callback, Handler(Looper.getMainLooper()))
+
         val metrics = resources.displayMetrics
         val width = metrics.widthPixels.coerceAtLeast(1)
         val height = metrics.heightPixels.coerceAtLeast(1)
@@ -112,6 +128,7 @@ class ScreenCaptureService : Service() {
         )
 
         mediaProjection = projection
+        projectionCallback = callback
         imageReader = reader
         virtualDisplay = display
     }
@@ -181,6 +198,11 @@ class ScreenCaptureService : Service() {
             } catch (_: Exception) {
             }
             imageReader = null
+            try {
+                projectionCallback?.let { mediaProjection?.unregisterCallback(it) }
+            } catch (_: Exception) {
+            }
+            projectionCallback = null
             try {
                 mediaProjection?.stop()
             } catch (_: Exception) {
