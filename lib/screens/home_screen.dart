@@ -344,6 +344,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'home_new_script_fab',
         onPressed: () => _openEditor(),
         backgroundColor: AppColors.primaryDeep,
         foregroundColor: Colors.white,
