@@ -91,4 +91,42 @@ void main() {
     expect(find.text('Alvo Único'), findsOneWidget);
     expect(find.text('Scripts Salvos (1)'), findsOneWidget);
   });
+
+  testWidgets('PermissionsScreen shows Accessibility disclosure before opening settings', (
+    tester,
+  ) async {
+    var openedSettings = false;
+    final bridge = _DisclosureTestBridge(onOpenA11y: () => openedSettings = true);
+    final store = InMemoryScriptRepository();
+    await store.saveSettings(const AppSettings(localeCode: 'en_US'));
+
+    await tester.pumpWidget(PulseTapApp(store: store, bridge: bridge));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Access'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Enable').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Accessibility Service Disclosure'), findsOneWidget);
+    expect(openedSettings, isFalse);
+
+    await tester.tap(find.text('Accept & Open Settings'));
+    await tester.pumpAndSettle();
+    expect(openedSettings, isTrue);
+  });
+}
+
+class _DisclosureTestBridge extends _FakeBridge {
+  _DisclosureTestBridge({required this.onOpenA11y});
+  final void Function() onOpenA11y;
+
+  @override
+  Future<PermissionStatus> checkPermissions() async => const PermissionStatus();
+
+  @override
+  Future<void> openAccessibilitySettings() async {
+    onOpenA11y();
+  }
 }

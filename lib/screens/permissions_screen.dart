@@ -49,6 +49,75 @@ class _PermissionsScreenState extends State<PermissionsScreen>
     });
   }
 
+  Future<void> _showAccessibilityDisclosure() async {
+    final s = AppStringsScope.of(context);
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(
+          Icons.accessibility_new_rounded,
+          color: AppColors.primary,
+          size: 32,
+        ),
+        title: Text(s.accessibilityDisclosureTitle),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                s.accessibilityDisclosureBody,
+                style: const TextStyle(height: 1.4),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.success.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.success.withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.verified_user_outlined,
+                      size: 18,
+                      color: AppColors.success,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        s.accessibilityDisclosurePrivacy,
+                        style: const TextStyle(fontSize: 12.5, height: 1.35),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(s.decline),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(s.acceptAndContinue),
+          ),
+        ],
+      ),
+    );
+    if (accepted == true) {
+      await widget.bridge.openAccessibilitySettings();
+    }
+  }
+
   int get _grantedCount {
     var count = 0;
     if (_status.accessibility) count++;
@@ -136,7 +205,7 @@ class _PermissionsScreenState extends State<PermissionsScreen>
                   granted: _status.accessibility,
                   activeLabel: s.active,
                   enableLabel: s.enable,
-                  onGrant: () => widget.bridge.openAccessibilitySettings(),
+                  onGrant: _showAccessibilityDisclosure,
                 ),
                 _PermissionCard(
                   icon: Icons.layers_outlined,
